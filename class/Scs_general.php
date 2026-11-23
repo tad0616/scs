@@ -297,7 +297,7 @@ class Scs_general
 
         // 從 data 中提取 stu_grade
         if (isset($data['stu_grade'])) {
-            $fields['stu_grade'] = $data['stu_grade'];
+            $fields['stu_grade'] = array_map('intval', (array) $data['stu_grade']);
         }
 
         $update_item = [];
@@ -318,14 +318,13 @@ class Scs_general
                 if (empty($val) and $pass_empty) {
                     continue;
                 }
-                if (is_array($val)) {
-                    $sub_arr = [];
-                    foreach ($val as $k => $v) {
-                        $sub_arr[$k] = addslashes($v);
-                    }
-                    $value = addslashes(implode(';', $sub_arr));
+                if ($col === 'stu_grade') {
+                    $value = (int) $val;
+                } elseif (is_array($val)) {
+                    // 只跳脫一次，避免多存反斜線
+                    $value = $xoopsDB->escape(implode(';', array_map('strval', $val)));
                 } else {
-                    $value = addslashes($val);
+                    $value = $xoopsDB->escape((string) $val);
                 }
 
                 $fields[$col][$key]  = $value;

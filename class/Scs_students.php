@@ -315,14 +315,11 @@ class Scs_students
             if (empty($val) and $pass_empty) {
                 continue;
             }
+            // 陣列先轉 JSON，再對整個字串跳脫一次（先跳脫再 json_encode 會讓單引號跳出字串）
             if (is_array($val)) {
-                $arr = [];
-                foreach ($val as $k => $v) {
-                    $arr[$k] = addslashes($v);
-                }
-                $val = json_encode($arr, 256);
+                $val = $xoopsDB->escape(json_encode($val, 256));
             } else {
-                $val = addslashes($val);
+                $val = $xoopsDB->escape((string) $val);
             }
             $col_arr[]     = "`{$col}`";
             $val_arr[]     = "'{$val}'";
@@ -332,15 +329,25 @@ class Scs_students
         $insert_val = implode(", ", $val_arr);
         $update_sql = implode(", \n", $update_item);
 
-        $sql = "
-        INSERT INTO `" . $xoopsDB->prefix("scs_students") . "`($insert_col) VALUES($insert_val)
-        ON DUPLICATE KEY UPDATE
-        $update_sql";
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $stu_id = (int) $stu_id;
+        if ($stu_id) {
+            // 已有學生編號：只更新該筆，避免透過 stu_pid 唯一鍵覆寫到其他學生
+            if ($update_sql) {
+                $sql = "UPDATE `" . $xoopsDB->prefix("scs_students") . "` SET
+                $update_sql
+                WHERE `stu_id` = '{$stu_id}'";
+                $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            }
+        } elseif ($insert_col) {
+            $sql = "
+            INSERT INTO `" . $xoopsDB->prefix("scs_students") . "`($insert_col) VALUES($insert_val)
+            ON DUPLICATE KEY UPDATE
+            `stu_id` = LAST_INSERT_ID(`stu_id`),
+            $update_sql";
+            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        //取得最後新增資料的流水編號
-        if (empty($stu_id)) {
-            $stu_id = $xoopsDB->getInsertId();
+            //取得最後新增資料的流水編號（資料重複時以 LAST_INSERT_ID 取得既有編號）
+            $stu_id = (int) $xoopsDB->getInsertId();
         }
 
         $TadUpFiles = new TadUpFiles("scs");
