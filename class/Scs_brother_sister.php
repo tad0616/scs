@@ -74,7 +74,7 @@ class Scs_brother_sister
         //抓取預設值
         $DBV = !empty($stu_id) ? self::get($stu_id) : [];
 
-        $xoopsTpl->assign('brother_sister', $DBV);
+        $xoopsTpl->assign('brother_sister', Tools::html_escape($DBV));
 
         $xoopsTpl->assign('bs_relationship_arr', ['', '兄', '弟', '姊', '妹']);
     }
@@ -157,10 +157,20 @@ class Scs_brother_sister
             Utility::xoops_security_check();
         }
 
-        $myts = \MyTextSanitizer::getInstance();
+        $myts   = \MyTextSanitizer::getInstance();
+        $stu_id = (int) $stu_id;
 
-        foreach ($data as $col => $arr) {
-            foreach ($arr as $key => $val) {
+        // 只允許既有欄位，避免以使用者送出的欄位名稱建立任意變數
+        $allowed_cols    = ['bs_name', 'bs_relationship', 'bs_year', 'bs_school', 'bs_note'];
+        $bs_name         = $bs_relationship         = $bs_year         = $bs_school         = $bs_note         = [];
+        foreach ((array) $data as $col => $arr) {
+            if (!in_array($col, $allowed_cols, true)) {
+                continue;
+            }
+            foreach ((array) $arr as $key => $val) {
+                if (is_array($val)) {
+                    continue;
+                }
                 $$col[$key] = addslashes($val);
             }
         }
@@ -200,13 +210,14 @@ class Scs_brother_sister
     public static function destroy($stu_id = '', $school_year = '', $bs_relationship = '')
     {
         global $xoopsDB;
+        $stu_id = (int) $stu_id;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
         if (empty($stu_id) or empty($bs_relationship)) {
             return;
         }
 
-        $and_bs_relationship = !empty($bs_relationship) ? "and `bs_relationship` = '$bs_relationship'" : '';
+        $and_bs_relationship = !empty($bs_relationship) ? "and `bs_relationship` = '" . $xoopsDB->escape((string) $bs_relationship) . "'" : '';
 
         $sql = "replace into " . $xoopsDB->prefix("scs_brother_sister_del") . " select *
         from " . $xoopsDB->prefix("scs_brother_sister") . " where `stu_id` = '$stu_id' $and_bs_relationship";
@@ -223,12 +234,13 @@ class Scs_brother_sister
     {
         global $xoopsDB;
 
+        $stu_id = (int) $stu_id;
         if (empty($stu_id)) {
             return;
         }
 
         $my_rank             = 1;
-        $and_bs_relationship = $bs_relationship ? "and `bs_relationship` = '{$bs_relationship}'" : '';
+        $and_bs_relationship = $bs_relationship ? "and `bs_relationship` = '" . $xoopsDB->escape((string) $bs_relationship) . "'" : '';
 
         $sql = "select * from `" . $xoopsDB->prefix("scs_brother_sister") . "`
         where `stu_id` = '$stu_id' {$and_bs_relationship} order by bs_year";

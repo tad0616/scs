@@ -32,12 +32,15 @@ class Scs_consult
     public static function index($stu_id, $start = '', $end = '')
     {
         global $xoopsDB, $xoopsTpl;
+        $stu_id = (int) $stu_id;
+        $start  = Tools::safe_date($start);
+        $end    = Tools::safe_date($end);
         Tools::chk_consult_power(__FILE__, __LINE__, 'index', $stu_id);
 
         $myts = \MyTextSanitizer::getInstance();
 
         $stu = Scs_students::get($stu_id);
-        $xoopsTpl->assign('stu', $stu);
+        $xoopsTpl->assign('stu', Tools::html_escape($stu));
 
         $TadUpFiles = new TadUpFiles("scs");
 
@@ -81,10 +84,11 @@ class Scs_consult
             $all_scs_consult[] = $all;
         }
 
-        //刪除確認的JS
+        //刪除確認的JS（附上 token 防止 CSRF）
+        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
         $SweetAlert = new SweetAlert();
         $SweetAlert->render('scs_consult_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_consult_destroy&stu_id={$stu_id}&consult_id=", "consult_id");
+            "{$_SERVER['PHP_SELF']}?op=scs_consult_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id={$stu_id}&consult_id=", "consult_id");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_consult', $all_scs_consult);
@@ -94,6 +98,8 @@ class Scs_consult
     public static function create($consult_id = '', $stu_id = '')
     {
         global $xoopsDB, $xoopsTpl, $xoopsUser;
+        $consult_id = (int) $consult_id;
+        $stu_id     = (int) $stu_id;
         if (empty($stu_id)) {
             redirect_header('index.php', 3, '未指定學生');
         }
@@ -115,11 +121,11 @@ class Scs_consult
         $DBV['consult_start'] = empty($DBV['consult_start']) ? date("H:i") : $DBV['consult_start'];
         $DBV['consult_end']   = empty($DBV['consult_end']) ? '' : $DBV['consult_end'];
 
-        $xoopsTpl->assign('DBV', $DBV);
+        $xoopsTpl->assign('DBV', Tools::html_escape($DBV));
 
         $stu_id = !empty($DBV['stu_id']) ? $DBV['stu_id'] : $stu_id;
         $stu    = Scs_students::get($stu_id);
-        $xoopsTpl->assign('stu', $stu);
+        $xoopsTpl->assign('stu', Tools::html_escape($stu));
 
         $op = empty($consult_id) ? "scs_consult_store" : "scs_consult_update";
 
@@ -254,9 +260,9 @@ class Scs_consult
             $all['consult_uid_name'] = \XoopsUser::getUnameFromId($all['consult_uid'], 0);
         }
 
-        $stu_id = !empty($all['stu_id']) ? $all['stu_id'] : $stu_id;
+        $stu_id = !empty($all['stu_id']) ? (int) $all['stu_id'] : (int) $stu_id;
         $stu    = Scs_students::get($stu_id);
-        $xoopsTpl->assign('stu', $stu);
+        $xoopsTpl->assign('stu', Tools::html_escape($stu));
 
         //以下會產生這些變數： $stu_id, $consult_date, $consult_start, $consult_end, $consult_motivation, $consult_kind, $consult_reason, $consult_method, $consult_note
         foreach ($all as $k => $v) {
@@ -270,8 +276,9 @@ class Scs_consult
         $show_consult_id_files = $TadUpFiles->show_files('up_consult_id', true, 'thumb', true, false, null, XOOPS_URL . "/modules/scs/consult.php?op=tufdl&stu_id=$stu_id&consult_id=$consult_id", false, 0, false, '', false, '_blank');
         $xoopsTpl->assign('show_consult_id_files', $show_consult_id_files);
 
+        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
         $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_consult_destroy_func', "{$_SERVER['PHP_SELF']}?op=scs_consult_destroy&stu_id={$stu_id}&consult_id=", "consult_id");
+        $SweetAlert->render('scs_consult_destroy_func', "{$_SERVER['PHP_SELF']}?op=scs_consult_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id={$stu_id}&consult_id=", "consult_id");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
     }
@@ -334,6 +341,8 @@ class Scs_consult
     public static function destroy($stu_id = '', $consult_id = '')
     {
         global $xoopsDB;
+        $stu_id     = (int) $stu_id;
+        $consult_id = (int) $consult_id;
         Tools::chk_consult_power(__FILE__, __LINE__, 'destroy', $stu_id, $consult_id);
 
         if (empty($consult_id) or empty($stu_id)) {
@@ -357,6 +366,7 @@ class Scs_consult
     {
         global $xoopsDB;
 
+        $consult_id = (int) $consult_id;
         if (empty($consult_id)) {
             return;
         }
@@ -372,6 +382,10 @@ class Scs_consult
     public static function get_all($consult_uid = '', $stu_id = '', $start = '', $end = '')
     {
         global $xoopsDB;
+        $consult_uid     = (int) $consult_uid;
+        $stu_id          = (int) $stu_id;
+        $start           = Tools::safe_date($start);
+        $end             = Tools::safe_date($end);
         $and_consult_uid = !empty($consult_uid) ? "and a.`consult_uid` = '{$consult_uid}'" : '';
         $and_stu_id      = !empty($stu_id) ? "and a.`stu_id` = '{$stu_id}'" : '';
         $and_start       = !empty($start) ? "and a.`consult_date` >= '{$start}'" : '';
@@ -427,6 +441,9 @@ class Scs_consult
     public static function statistics($consult_uid = '', $start = '', $end = '', $mode = '')
     {
         global $xoopsDB, $xoopsTpl;
+        $consult_uid = (int) $consult_uid;
+        $start       = Tools::safe_date($start);
+        $end         = Tools::safe_date($end);
         if (empty($consult_uid)) {
             redirect_header('consult.php', 3, '未指定教師');
         }
@@ -477,7 +494,7 @@ class Scs_consult
         } else {
             $xoopsTpl->assign('consult_uid', $consult_uid);
             $xoopsTpl->assign('consult_name', $consult_name);
-            $xoopsTpl->assign('data_arr', $data_arr);
+            $xoopsTpl->assign('data_arr', Tools::html_escape($data_arr));
         }
     }
 
@@ -485,6 +502,9 @@ class Scs_consult
     public static function statistics_by_month($consult_uid = '', $start = '', $end = '', $mode = '')
     {
         global $xoopsDB, $xoopsTpl;
+        $consult_uid = (int) $consult_uid;
+        $start       = Tools::safe_date($start);
+        $end         = Tools::safe_date($end);
         if (empty($consult_uid)) {
             redirect_header('consult.php', 3, '未指定教師');
         }
@@ -538,7 +558,7 @@ class Scs_consult
         } else {
             $xoopsTpl->assign('consult_uid', $consult_uid);
             $xoopsTpl->assign('consult_name', $consult_name);
-            $xoopsTpl->assign('data_arr', $data_arr);
+            $xoopsTpl->assign('data_arr', Tools::html_escape($data_arr));
             $xoopsTpl->assign('max_times', max(max($times)));
         }
     }
@@ -546,9 +566,22 @@ class Scs_consult
     //下載附檔
     public static function download($files_sn, $stu_id, $consult_id)
     {
-
+        $files_sn   = (int) $files_sn;
+        $consult_id = (int) $consult_id;
+        $consult    = self::get($consult_id);
+        if (empty($consult) || empty($files_sn)) {
+            redirect_header('consult.php', 3, _TAD_PERMISSION_DENIED);
+        }
+        // 以紀錄本身的學生編號判斷權限，不採用網址傳入的值
+        $stu_id = (int) $consult['stu_id'];
         Tools::chk_consult_power(__FILE__, __LINE__, 'show', $stu_id, $consult_id);
+
         $TadUpFiles = new TadUpFiles("scs");
+        // 確認檔案確實屬於這筆輔導紀錄，避免以任意 files_sn 下載他人附檔
+        $file = $TadUpFiles->get_one_file($files_sn);
+        if (empty($file) || $file['col_name'] !== 'consult_id' || (int) $file['col_sn'] !== $consult_id) {
+            redirect_header('consult.php', 3, _TAD_PERMISSION_DENIED);
+        }
         $TadUpFiles->add_file_counter($files_sn, false, true);
     }
 }

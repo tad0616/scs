@@ -79,6 +79,7 @@ switch ($op) {
 
     //刪除資料
     case 'scs_consult_destroy':
+        Utility::xoops_security_check();
         Scs_consult::destroy($stu_id, $consult_id);
         header("location: {$_SERVER['PHP_SELF']}?stu_id=$stu_id");
         exit;

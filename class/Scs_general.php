@@ -35,6 +35,9 @@ class Scs_general
             $_SESSION['stages']    = ($stu_grade >= 7) ? ['七' => 7, '八' => 8, '九' => 9] : ['一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5, '六' => 6];
         }
 
+        $school_year = (int) $school_year;
+        $stu_grade   = (int) $stu_grade;
+        $stu_class   = (int) $stu_class;
         Tools::chk_scs_power(__FILE__, __LINE__, 'index', '', $school_year, $stu_grade, $stu_class);
 
         if (empty($school_year)) {
@@ -119,7 +122,7 @@ class Scs_general
             $_SESSION['stages']    = (Tools::array_key_last($DBV) >= 7) ? ['七' => 7, '八' => 8, '九' => 9] : ['一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5, '六' => 6];
         }
 
-        $xoopsTpl->assign('general', $DBV);
+        $xoopsTpl->assign('general', Tools::html_escape($DBV));
         //預設值設定
         foreach ($form2_other_arr as $other) {
             if ($other['type'] == 'select') {
@@ -280,6 +283,8 @@ class Scs_general
     public static function update($stu_id, $school_year = '', $data = [], $check = true, $pass_empty = true)
     {
         global $xoopsDB;
+        $stu_id      = (int) $stu_id;
+        $school_year = (int) $school_year;
 
         //XOOPS表單安全檢查
         if ($check) {
@@ -362,6 +367,8 @@ class Scs_general
     public static function destroy($stu_id = '', $school_year = '')
     {
         global $xoopsDB;
+        $stu_id      = (int) $stu_id;
+        $school_year = (int) $school_year;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
         if (empty($stu_id) or empty($school_year)) {
@@ -385,6 +392,8 @@ class Scs_general
     {
         global $xoopsDB, $xoopsTpl;
 
+        $stu_id        = (int) $stu_id;
+        $def_stu_grade = (int) $def_stu_grade;
         if (empty($stu_id)) {
             return;
         }
@@ -451,7 +460,8 @@ class Scs_general
     public static function get_school_year_class($school_year)
     {
         global $xoopsDB;
-        $class  = [];
+        $class       = [];
+        $school_year = (int) $school_year;
         $sql    = "select stu_grade,stu_class,count(*) from `" . $xoopsDB->prefix("scs_general") . "` where school_year='{$school_year}' group by stu_grade,stu_class order by stu_grade,stu_class";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         while (list($stu_grade, $stu_class, $count) = $xoopsDB->fetchRow($result)) {

@@ -67,6 +67,7 @@
                     <input type="file" name="userfile" id="userfile" class="form-control validate[required]"  placeholder="請選擇 xlsx 檔" accept=".xlsx">
                 </div>
             </div>
+            <{$token_form|default:''}>
             <input type="hidden" name="op" value="scs_import_excel_es">
             <button type="submit" class="btn btn-primary">匯入</button>
         </form>

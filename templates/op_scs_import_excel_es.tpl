@@ -1,5 +1,5 @@
 <h2  class="scs"><{$school_year|default:''}>學年度第<{$semester|default:''}>學期學生資料</h2>
-<form action="main.php" method="post">
+<form action="import_es.php" method="post">
     <table class="table table-bordered table-sm table-condensed table-responsive" style="background:white;">
     <{foreach from=$students key=row item=student}>
         <{if $row>2}>
@@ -10,13 +10,13 @@
                             <{if $val|is_array}>
                                 <{foreach from=$val key=col2 item=val2}>
                                     <div>
-                                        <{$val2|default:''}>
-                                        <input type="hidden" name="students[<{$row|default:''}>][<{$tbl|default:''}>][<{$col|default:''}>][<{$col2|default:''}>]" value='<{$val2|default:''}>'>
+                                        <{$val2|default:''|escape}>
+                                        <input type="hidden" name="students[<{$row|default:''}>][<{$tbl|default:''}>][<{$col|default:''}>][<{$col2|default:''}>]" value="<{$val2|default:''|escape}>">
                                     </div>
                                 <{/foreach}>
                             <{else}>
-                                <{$val|default:''}>
-                                <input type="hidden" name="students[<{$row|default:''}>][<{$tbl|default:''}>][<{$col|default:''}>]" value="<{$val|default:''}>">
+                                <{$val|default:''|escape}>
+                                <input type="hidden" name="students[<{$row|default:''}>][<{$tbl|default:''}>][<{$col|default:''}>]" value="<{$val|default:''|escape}>">
                             <{/if}>
                         </td>
                     <{/foreach}>
@@ -27,7 +27,7 @@
                 <{foreach from=$student key=tbl item=stu_arr}>
                     <{foreach from=$stu_arr key=col item=val}>
                         <th nowrap style="font-size:0.8em;">
-                            <{$val|default:''}>
+                            <{$val|default:''|escape}>
                         </th>
                     <{/foreach}>
                 <{/foreach}>
@@ -36,6 +36,7 @@
     <{/foreach}>
     </table>
     <input type="hidden" name="school_year" value="<{$school_year|default:''}>">
+    <{$token_form|default:''}>
     <input type="hidden" name="op" value="scs_import_to_db_es">
     <button type="submit" class="btn btn-primary">匯入</button>
 </form>

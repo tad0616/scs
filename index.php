@@ -63,7 +63,7 @@ $scs_brother_sister = Request::getArray('scs_brother_sister');
 $class              = Request::getString('class');
 
 if ($class and strpos($class, '-') !== false) {
-    list($school_year, $stu_grade, $stu_class) = explode('-', $class);
+    list($school_year, $stu_grade, $stu_class) = array_map('intval', array_pad(explode('-', $class, 3), 3, 0));
 }
 
 /*-----------執行動作判斷區----------*/
@@ -71,6 +71,9 @@ switch ($op) {
 
     //刪除資料
     case 'scs_students_destroy':
+        // 刪除需驗證 token 與刪除權限（先檢查，避免部分資料先被刪除）
+        Utility::xoops_security_check();
+        Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
         Scs_brother_sister::destroy($stu_id, $school_year);
         Scs_guardian::destroy($stu_id, $school_year);
         Scs_parents::destroy($stu_id, $school_year);
@@ -84,6 +87,8 @@ switch ($op) {
     case 'scs_students_store':
     case 'scs_students_update':
         Utility::xoops_security_check();
+        // 由於下方各 update 不再檢查，這裡統一檢查新增／修改權限
+        Tools::chk_scs_power(__FILE__, __LINE__, empty($stu_id) ? 'create' : 'update', $stu_id, $school_year);
         $stu_id = Scs_students::update($stu_id, $school_year, $scs_students, false, false);
         if ($stu_id) {
             Scs_general::update($stu_id, $school_year, $scs_general, false, false);

@@ -73,7 +73,7 @@ class Scs_guardian
 
         //抓取預設值
         $DBV = !empty($stu_id) ? self::get($stu_id) : [];
-        $xoopsTpl->assign('guardian', $DBV);
+        $xoopsTpl->assign('guardian', Tools::html_escape($DBV));
 
         Tools::get_config_arr('guardian_title');
 
@@ -198,6 +198,7 @@ class Scs_guardian
     public static function destroy($stu_id = '', $school_year = '')
     {
         global $xoopsDB;
+        $stu_id = (int) $stu_id;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
         if (empty($stu_id)) {
@@ -218,6 +219,7 @@ class Scs_guardian
     public static function get($stu_id = '')
     {
         global $xoopsDB;
+        $stu_id = (int) $stu_id;
 
         if (empty($stu_id)) {
             return;

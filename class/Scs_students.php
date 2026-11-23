@@ -83,10 +83,11 @@ class Scs_students
             $all_scs_students[] = $all;
         }
 
-        //刪除確認的JS
+        //刪除確認的JS（附上 token 防止 CSRF）
+        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
         $SweetAlert = new SweetAlert();
         $SweetAlert->render('scs_students_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_students_destroy&stu_id=", "stu_id");
+            "{$_SERVER['PHP_SELF']}?op=scs_students_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id=", "stu_id");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_students', $all_scs_students);
@@ -102,7 +103,7 @@ class Scs_students
         //抓取預設值
         $DBV = !empty($stu_id) ? self::get($stu_id) : [];
 
-        $xoopsTpl->assign('student', $DBV);
+        $xoopsTpl->assign('student', Tools::html_escape($DBV));
         //預設值設定
 
         Tools::get_config_arr('stu_blood');
@@ -286,8 +287,9 @@ class Scs_students
         $show_stu_id_files = $TadUpFiles->show_files('up_stu_id', false, 'thumb', false, false, null, null, false);
         $xoopsTpl->assign('show_stu_id_files', $show_stu_id_files);
 
+        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
         $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_students_destroy_func', "{$_SERVER['PHP_SELF']}?op=scs_students_destroy&stu_id=", "stu_id");
+        $SweetAlert->render('scs_students_destroy_func', "{$_SERVER['PHP_SELF']}?op=scs_students_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id=", "stu_id");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
     }
@@ -351,6 +353,7 @@ class Scs_students
     public static function destroy($stu_id = '', $school_year = '')
     {
         global $xoopsDB;
+        $stu_id = (int) $stu_id;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
         if (empty($stu_id)) {
@@ -373,9 +376,9 @@ class Scs_students
         global $xoopsDB;
 
         if (!empty($stu_id)) {
-            $where = "where `stu_id` = '{$stu_id}'";
+            $where = "where `stu_id` = '" . (int) $stu_id . "'";
         } elseif (!empty($stu_pid)) {
-            $where = "where `stu_pid` = '{$stu_pid}'";
+            $where = "where `stu_pid` = '" . $xoopsDB->escape((string) $stu_pid) . "'";
         } else {
             return;
         }

@@ -42,6 +42,12 @@ class Tools
             }
             $stu_class   = $xoopsUser->user_sig();
             $school_year = self::get_school_year();
+            // 使用者資料可由使用者自行修改，寫入 SQL 前一律跳脫或轉型
+            $email     = $xoopsDB->escape((string) $email);
+            $name      = $xoopsDB->escape((string) $name);
+            $stu_grade = (int) $stu_grade;
+            $stu_class = (int) $stu_class;
+            $stu_id    = 0;
             if ($email) {
                 $sql = "select `stu_id` from `" . $xoopsDB->prefix("scs_students") . "`
                 where `stu_email`='{$email}'";
@@ -57,7 +63,7 @@ class Tools
                 $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
                 $total  = $xoopsDB->getRowsNum($result);
                 if ($total > 1) {
-                    redirect_header($_SERVER['PHP_SELF'], 3, "{$name} 共有 {$total} 筆同名資料，請設定學生電子郵件（OpenID用的Email）以便精確判斷。");
+                    redirect_header($_SERVER['PHP_SELF'], 3, htmlspecialchars((string) $xoopsUser->name('n'), ENT_QUOTES, _CHARSET) . " 共有 {$total} 筆同名資料，請設定學生電子郵件（OpenID用的Email）以便精確判斷。");
                 } else {
                     list($stu_id) = $xoopsDB->fetchRow($result);
                 }
@@ -73,11 +79,9 @@ class Tools
         global $xoopsUser, $xoopsDB;
         if ($xoopsUser->user_icq() == 'teacher') {
 
-            $and_data_name = !empty($kind) ? "and `data_name`='$kind'" : '';
+            $and_data_name = !empty($kind) ? "and `data_name`='" . $xoopsDB->escape((string) $kind) . "'" : '';
 
-            if (empty($uid)) {
-                $uid = $xoopsUser->uid();
-            }
+            $uid = empty($uid) ? (int) $xoopsUser->uid() : (int) $uid;
             $sql = "select `col_sn`,`data_name` from `" . $xoopsDB->prefix("scs_data_center") . "`
             where `col_name`='school_year_class' and `data_value`='{$uid}' $and_data_name order by col_sn desc";
             $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -130,6 +134,7 @@ class Tools
         $teachers = [];
         $schools  = explode(';', $xoopsModuleConfig['school_code']);
         foreach ($schools as $school_code) {
+            $school_code = $xoopsDB->escape(trim($school_code));
             $sql = "select `uid`,`name`,`uname` from `" . $xoopsDB->prefix("users") . "`
             where `user_intrest`='{$school_code}' and `user_icq`='teacher' order by `name`,`uname`";
             $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -316,9 +321,13 @@ class Tools
                         return true;
                     }
                 } elseif ($_SESSION['tea_class_arr']) {
-                    $stu     = Scs_general::get($stu_id);
+                    $stu     = (array) Scs_general::get($stu_id);
                     $consult = Scs_consult::get($consult_id);
                     $now_uid = $xoopsUser->uid();
+                    // 導師只能修改自己寫的紀錄，避免讀取或竄改輔導教師的紀錄
+                    if (empty($consult) || (int) $consult['consult_uid'] !== (int) $now_uid) {
+                        break;
+                    }
                     foreach ($stu as $student) {
                         if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
                             return true;
@@ -409,6 +418,10 @@ class Tools
     public static function menu_option($stu_id = '', $def_school_year = '', $def_stu_grade = '', $def_stu_class = '')
     {
         global $xoopsTpl, $xoopsDB;
+        $stu_id          = (int) $stu_id;
+        $def_school_year = (int) $def_school_year;
+        $def_stu_grade   = (int) $def_stu_grade;
+        $def_stu_class   = (int) $def_stu_class;
         $xoopsTpl->assign('stu_id', $stu_id);
 
         $and_stu_id = '';
@@ -474,7 +487,7 @@ class Tools
 
             $condition['stu_class'] = $arr[$menu_stu_grade]['stu_class'];
             $stu_arr                = Scs_general::get_general_stu_arr($condition);
-            $xoopsTpl->assign('stu_arr', $stu_arr);
+            $xoopsTpl->assign('stu_arr', self::html_escape($stu_arr));
         }
 
         if ($stu_id) {
@@ -482,6 +495,10 @@ class Tools
             where stu_id ='{$stu_id}'";
             $result                                                  = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
             list($stu_seat_no, $school_year, $stu_grade, $stu_class) = $xoopsDB->fetchRow($result);
+            $stu_seat_no = (int) $stu_seat_no;
+            $school_year = (int) $school_year;
+            $stu_grade   = (int) $stu_grade;
+            $stu_class   = (int) $stu_class;
             $xoopsTpl->assign('stu_seat_no', $stu_seat_no);
 
             // 下一筆
@@ -491,7 +508,7 @@ class Tools
             order by a.`stu_seat_no`  LIMIT 0,1";
             $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
             $next   = $xoopsDB->fetchArray($result);
-            $xoopsTpl->assign('next', $next);
+            $xoopsTpl->assign('next', self::html_escape($next));
 
             // 上一筆
             $sql = "select a.stu_id,a.stu_seat_no,b.stu_name from `" . $xoopsDB->prefix("scs_general") . "` as a
@@ -500,7 +517,7 @@ class Tools
             order by a.`stu_seat_no` DESC LIMIT 0,1";
             $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
             $previous = $xoopsDB->fetchArray($result);
-            $xoopsTpl->assign('previous', $previous);
+            $xoopsTpl->assign('previous', self::html_escape($previous));
         }
     }
 
@@ -603,6 +620,28 @@ class Tools
     //     }
     //     return $arr;
     // }
+
+    // 將陣列（可多層）中的字串轉為 HTML 安全字串，供模板輸出用
+    public static function html_escape($data)
+    {
+        if (is_array($data)) {
+            foreach ($data as $k => $v) {
+                $data[$k] = self::html_escape($v);
+            }
+            return $data;
+        }
+        if (is_string($data)) {
+            return htmlspecialchars($data, ENT_QUOTES, _CHARSET);
+        }
+        return $data;
+    }
+
+    // 檢查日期格式（YYYY-MM-DD），不合法傳回空字串
+    public static function safe_date($date = '')
+    {
+        $date = (string) $date;
+        return preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $date) ? $date : '';
+    }
 
     public static function array_key_last($array)
     {

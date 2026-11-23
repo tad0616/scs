@@ -123,6 +123,7 @@
 
     <div class="text-center">
         <input type="hidden" name="school_year" value="<{$school_year|default:''}>">
+        <{$token_form|default:''}>
         <input type="hidden" name="op" value="save_class_teacher">
         <button type="submit" class="btn btn-primary"><{$smarty.const._TAD_SAVE}></button>
     </div>

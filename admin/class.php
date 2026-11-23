@@ -103,6 +103,7 @@ $class_teacher = Request::getArray('class_teacher');
 /*-----------執行動作判斷區----------*/
 switch ($op) {
     case 'save_class_teacher':
+        Utility::xoops_security_check();
         save_class_teacher($school_year, $class_teacher);
         redirect_header($_SERVER['PHP_SELF'], 3, '儲存完成');
         break;
@@ -114,6 +115,7 @@ switch ($op) {
 }
 
 /*-----------秀出結果區--------------*/
+$xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
 $xoopsTpl->assign('now_op', $op);
 $xoTheme->addStylesheet('/modules/tadtools/css/font-awesome/css/font-awesome.css');
 if ($_SEESION['bootstrap'] == 4) {

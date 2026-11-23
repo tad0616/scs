@@ -43,6 +43,11 @@ function scs_import_excel_jh($mode = 'scs_import_excel', $school_year = '')
 
     $stu_blood_arr = explode(';', $xoopsModuleConfig['stu_blood']);
 
+    // 只接受實際上傳的 xlsx 檔
+    if (empty($_FILES['userfile']['tmp_name']) || !is_uploaded_file($_FILES['userfile']['tmp_name']) || strtolower(pathinfo((string) $_FILES['userfile']['name'], PATHINFO_EXTENSION)) !== 'xlsx') {
+        redirect_header($_SERVER['PHP_SELF'], 3, '請上傳 xlsx 格式的檔案');
+    }
+
     require XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
     $reader   = \PHPExcel_IOFactory::createReader('Excel2007');
     $PHPExcel = $reader->load($_FILES['userfile']['tmp_name']); // 檔案名稱
@@ -66,10 +71,8 @@ function scs_import_excel_jh($mode = 'scs_import_excel', $school_year = '')
         //讀取一列中的每一格
         for ($col = 0; $col < $highestColumn; $col++) {
             $cell = $sheet->getCellByColumnAndRow($col, $row);
+            // 寫入資料庫時各 update() 會自行跳脫，這裡不要先 addslashes，以免多存反斜線
             $val  = get_value_of_cell($cell);
-            if ($val) {
-                $val = addslashes($val);
-            }
             $data[$row][$col] = $val;
             switch ($col) {
                 case '1':
@@ -572,10 +575,12 @@ $mode        = Request::getString('mode');
 switch ($op) {
 
     case 'scs_import_excel_jh':
+        Utility::xoops_security_check();
         scs_import_excel_jh($mode, $school_year);
         break;
 
     case 'scs_import_to_db_jh':
+        Utility::xoops_security_check();
         scs_import_to_db_jh($students, $school_year);
         exit;
 
@@ -586,6 +591,7 @@ switch ($op) {
 }
 
 /*-----------秀出結果區--------------*/
+$xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
 $xoopsTpl->assign('now_op', $op);
 $xoTheme->addStylesheet('/modules/tadtools/css/font-awesome/css/font-awesome.css');
 if ($_SEESION['bootstrap'] == 3) {

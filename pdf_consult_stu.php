@@ -29,7 +29,7 @@ require_once XOOPS_ROOT_PATH . '/modules/tadtools/tcpdf/tcpdf.php';
 
 /*-----------執行動作判斷區----------*/
 $op = Request::getString('op');
-$stu_id = Request::getString('stu_id');
+$stu_id = Request::getInt('stu_id');
 $start = Request::getString('start');
 $end = Request::getString('end');
 

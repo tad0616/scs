@@ -80,7 +80,7 @@ class Scs_parents
         //抓取預設值
         $DBV = !empty($stu_id) ? self::get($stu_id) : [];
 
-        $xoopsTpl->assign('parents', $DBV);
+        $xoopsTpl->assign('parents', Tools::html_escape($DBV));
 
         Tools::get_config_arr('parent_survive');
         Tools::get_config_arr('parent_edu');
@@ -187,11 +187,19 @@ class Scs_parents
             Utility::xoops_security_check();
         }
 
-        $myts = \MyTextSanitizer::getInstance();
+        $myts   = \MyTextSanitizer::getInstance();
+        $stu_id = (int) $stu_id;
+        // 只允許既有欄位，避免以使用者送出的欄位名稱建立任意變數
+        $allowed_cols = ['parent_name', 'parent_job', 'parent_company', 'parent_title', 'parent_company_tel', 'parent_phone', 'parent_email', 'parent_year', 'parent_survive', 'parent_edu'];
+        $parent_name  = $parent_job  = $parent_company  = $parent_title  = $parent_company_tel  = $parent_phone  = $parent_email  = $parent_year  = $parent_survive  = $parent_edu  = [];
         // $update_item = [];
-        foreach ($data as $kind => $arr) {
+        foreach ((array) $data as $kind => $arr) {
             // $update_item[$kind][] = "`parent_kind` = '{$kind}'";
-            foreach ($arr as $col => $val) {
+            $kind = $xoopsDB->escape((string) $kind);
+            foreach ((array) $arr as $col => $val) {
+                if (!in_array($col, $allowed_cols, true) || is_array($val)) {
+                    continue;
+                }
                 if (empty($val) and $pass_empty) {
                     continue;
                 }
@@ -224,7 +232,7 @@ class Scs_parents
             // ON DUPLICATE KEY UPDATE
             // $update_sql";
             // die($sql);
-            $xoopsDB->queryF($sql) or die($sql);
+            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         }
     }
 
@@ -232,11 +240,13 @@ class Scs_parents
     public static function destroy($stu_id = '', $school_year = '', $parent_kind = '')
     {
         global $xoopsDB;
+        $stu_id = (int) $stu_id;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
         if (empty($stu_id) or empty($parent_kind)) {
             return;
         }
+        $parent_kind = $xoopsDB->escape((string) $parent_kind);
 
         $and_parent_kind = !empty($parent_kind) ? "and `parent_kind` = '$parent_kind'" : '';
 
@@ -255,11 +265,12 @@ class Scs_parents
     {
         global $xoopsDB;
 
+        $stu_id = (int) $stu_id;
         if (empty($stu_id)) {
             return;
         }
 
-        $and_parent_kind = $parent_kind ? "and `parent_kind` = '{$parent_kind}'" : '';
+        $and_parent_kind = $parent_kind ? "and `parent_kind` = '" . $xoopsDB->escape((string) $parent_kind) . "'" : '';
 
         $sql = "select * from `" . $xoopsDB->prefix("scs_parents") . "`
         where `stu_id` = '{$stu_id}' {$and_parent_kind}";
