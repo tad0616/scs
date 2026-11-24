@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Scs\Tools;
 use XoopsModules\Tadtools\DataList;
 use XoopsModules\Tadtools\FormValidator;
@@ -83,11 +85,8 @@ class Scs_students
             $all_scs_students[] = $all;
         }
 
-        //刪除確認的JS（附上 token 防止 CSRF）
-        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_students_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_students_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id=", "stu_id");
+        //刪除確認的JS（改以 POST + CSRF Token 送出）
+        Tools::render_delete_post_js('scs_students_destroy_func', $_SERVER['PHP_SELF'], 'stu_id', ['op' => 'scs_students_destroy']);
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_students', $all_scs_students);
@@ -287,9 +286,7 @@ class Scs_students
         $show_stu_id_files = $TadUpFiles->show_files('up_stu_id', false, 'thumb', false, false, null, null, false);
         $xoopsTpl->assign('show_stu_id_files', $show_stu_id_files);
 
-        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_students_destroy_func', "{$_SERVER['PHP_SELF']}?op=scs_students_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id=", "stu_id");
+        Tools::render_delete_post_js('scs_students_destroy_func', $_SERVER['PHP_SELF'], 'stu_id', ['op' => 'scs_students_destroy']);
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
     }
@@ -307,7 +304,7 @@ class Scs_students
 
         $myts        = \MyTextSanitizer::getInstance();
         $update_item = $col_arr = $val_arr = [];
-        $allowed_cols = ['stu_no', 'stu_name', 'stu_pid', 'stu_sex', 'stu_birthday', 'stu_blood', 'stu_religion', 'stu_residence', 'stu_birth_place', 'stu_email', 'stu_residence_zip', 'stu_residence_county', 'stu_residence_city', 'stu_residence_addr', 'stu_zip', 'stu_county', 'stu_city', 'stu_addr', 'stu_tel1', 'stu_tel2', 'stu_identity', 'stu_education', 'stu_autobiography', 'post_graduation_plan', 'note', 'emergency_contact', 'physiological_defect', 'special_disease', 'ys'];
+        $allowed_cols = ['stu_no', 'stu_name', 'stu_pid', 'stu_sex', 'stu_birthday', 'stu_blood', 'stu_religion', 'stu_residence', 'stu_birth_place', 'stu_email', 'stu_residence_zip', 'stu_residence_county', 'stu_residence_city', 'stu_residence_addr', 'stu_zip', 'stu_county', 'stu_city', 'stu_addr', 'stu_tel1', 'stu_tel2', 'stu_identity', 'stu_education', 'stu_autobiography', 'post_graduation_plan', 'note', 'emergency_contact', 'physiological_defect', 'special_disease'];
         foreach ($data as $col => $val) {
             if (!in_array($col, $allowed_cols, true)) {
                 continue;
@@ -394,14 +391,17 @@ class Scs_students
         $where";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data   = $xoopsDB->fetchArray($result);
+        if (empty($data)) {
+            return [];
+        }
 
-        $data['stu_education']        = $data['stu_education'] ? json_decode($data['stu_education'], true) : [];
-        $data['emergency_contact']    = $data['emergency_contact'] ? json_decode($data['emergency_contact'], true) : [];
-        $data['physiological_defect'] = $data['physiological_defect'] ? json_decode($data['physiological_defect'], true) : [];
-        $data['special_disease']      = $data['special_disease'] ? json_decode($data['special_disease'], true) : [];
-        $data['stu_autobiography']    = $data['stu_autobiography'] ? json_decode($data['stu_autobiography'], true) : [];
-        $data['post_graduation_plan'] = $data['post_graduation_plan'] ? json_decode($data['post_graduation_plan'], true) : [];
-        $data['tw_birthday']          = Tools::tw_birthday($data['stu_birthday'], $data['stu_id']);
+        $data['stu_education']        = !empty($data['stu_education']) ? json_decode($data['stu_education'], true) : [];
+        $data['emergency_contact']    = !empty($data['emergency_contact']) ? json_decode($data['emergency_contact'], true) : [];
+        $data['physiological_defect'] = !empty($data['physiological_defect']) ? json_decode($data['physiological_defect'], true) : [];
+        $data['special_disease']      = !empty($data['special_disease']) ? json_decode($data['special_disease'], true) : [];
+        $data['stu_autobiography']    = !empty($data['stu_autobiography']) ? json_decode($data['stu_autobiography'], true) : [];
+        $data['post_graduation_plan'] = !empty($data['post_graduation_plan']) ? json_decode($data['post_graduation_plan'], true) : [];
+        $data['tw_birthday']          = Tools::tw_birthday($data['stu_birthday'] ?? '', $data['stu_id'] ?? '');
 
         return $data;
     }

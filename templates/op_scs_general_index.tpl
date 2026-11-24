@@ -61,7 +61,7 @@
 
         <tbody id="scs_general_sort">
             <{foreach from=$all_scs_general item=data}>
-                <tr id="tr_<{$data.stud_id}>">
+                <tr id="tr_<{$data.stu_id|default:''}>">
 
                     <!--班級-->
                     <td>

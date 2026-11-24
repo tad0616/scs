@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Scs\Tools;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
@@ -61,11 +63,6 @@ class Scs_parents
 
             $all_scs_parents[] = $all;
         }
-
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_parents_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_parents_destroy&stu_id_parent_kind=", "stu_id_parent_kind");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_parents', $all_scs_parents);
@@ -172,7 +169,6 @@ class Scs_parents
                 }
             }
         }
-        Utility::test($arr, 'parents', 'dd');
         $xoopsTpl->assign('parents', $arr);
     }
 
@@ -203,7 +199,7 @@ class Scs_parents
                 if (empty($val) and $pass_empty) {
                     continue;
                 }
-                $$col[$kind] = $val = addslashes($val);
+                $$col[$kind] = $val = $xoopsDB->escape((string) $val);
 
                 // $update_item[$kind][] = "`$col` = '{$val}'";
 
@@ -214,12 +210,21 @@ class Scs_parents
             if (empty($name)) {
                 continue;
             }
+            $p_job         = $parent_job[$kind] ?? '';
+            $p_company     = $parent_company[$kind] ?? '';
+            $p_title       = $parent_title[$kind] ?? '';
+            $p_company_tel = $parent_company_tel[$kind] ?? '';
+            $p_phone       = $parent_phone[$kind] ?? '';
+            $p_email       = $parent_email[$kind] ?? '';
+            $p_year        = $parent_year[$kind] ?? '';
+            $p_survive     = $parent_survive[$kind] ?? '';
+            $p_edu         = $parent_edu[$kind] ?? '';
             // $update_sql = implode(', ', $update_item[$kind]);
             $sql = "
             REPLACE INTO `" . $xoopsDB->prefix("scs_parents") . "`(
                 `stu_id`, `parent_kind`, `parent_name`, `parent_job`, `parent_company`, `parent_title`, `parent_company_tel`, `parent_phone`, `parent_email`, `parent_year`, `parent_survive`, `parent_edu`
             ) VALUES(
-                '{$stu_id}', '{$kind}', '{$name}', '{$parent_job[$kind]}', '{$parent_company[$kind]}', '{$parent_title[$kind]}', '{$parent_company_tel[$kind]}', '{$parent_phone[$kind]}', '{$parent_email[$kind]}', '{$parent_year[$kind]}', '{$parent_survive[$kind]}', '{$parent_edu[$kind]}'
+                '{$stu_id}', '{$kind}', '{$name}', '{$p_job}', '{$p_company}', '{$p_title}', '{$p_company_tel}', '{$p_phone}', '{$p_email}', '{$p_year}', '{$p_survive}', '{$p_edu}'
                 )";
 
             // $update_sql = implode(', ', $update_item[$kind]);

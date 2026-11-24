@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Scs\Tools;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
@@ -55,11 +57,6 @@ class Scs_guardian
 
             $all_scs_guardian[] = $all;
         }
-
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_guardian_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_guardian_destroy&stu_id=", "stu_id");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_guardian', $all_scs_guardian);
@@ -157,20 +154,25 @@ class Scs_guardian
             Utility::xoops_security_check();
         }
 
-        $myts        = \MyTextSanitizer::getInstance();
-        $update_item = [];
-        $allowed_cols = ['guardian_name', 'guardian_sex', 'guardian_title', 'guardian_tel', 'guardian_addr'];
-        foreach ($data as $col => $val) {
-            if (!in_array($col, $allowed_cols, true)) {
+        $stu_id         = (int) $stu_id;
+        $myts           = \MyTextSanitizer::getInstance();
+        $update_item    = [];
+        $guardian_name  = $guardian_sex  = $guardian_title  = $guardian_tel  = $guardian_addr  = '';
+        $allowed_cols   = ['guardian_name', 'guardian_sex', 'guardian_title', 'guardian_tel', 'guardian_addr'];
+        foreach ((array) $data as $col => $val) {
+            if (!in_array($col, $allowed_cols, true) || is_array($val)) {
                 continue;
             }
             if (empty($val) and $pass_empty) {
                 continue;
             }
-            $$col          = $val          = addslashes($val);
+            $$col          = $val          = $xoopsDB->escape((string) $val);
             $update_item[] = "`$col` = '{$val}'";
         }
         $update_sql = implode(', ', $update_item);
+        if (empty($stu_id) || empty($update_sql)) {
+            return;
+        }
 
         $sql = "
         INSERT INTO `" . $xoopsDB->prefix("scs_guardian") . "`(

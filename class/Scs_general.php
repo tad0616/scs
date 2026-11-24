@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Scs\Tools;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\TadDataCenter;
@@ -80,16 +82,11 @@ class Scs_general
             $all['stu_pid']           = $myts->htmlSpecialChars($all['stu_pid']);
             $all['stu_sex']           = $myts->htmlSpecialChars($all['stu_sex']);
             $all['stu_birthday']      = $myts->htmlSpecialChars($all['stu_birthday']);
-            $all['emergency_contact'] = json_decode($all['emergency_contact'], true);
+            $all['emergency_contact'] = Tools::html_escape(!empty($all['emergency_contact']) ? (json_decode($all['emergency_contact'], true) ?: []) : []);
             $all['fill_date']         = $myts->htmlSpecialChars($all['fill_date']);
 
             $all_scs_general[] = $all;
         }
-
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_general_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_general_destroy&school_year{$school_year}=&stu_id=", "stu_id");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_general', $all_scs_general);
@@ -332,6 +329,10 @@ class Scs_general
             }
         }
 
+        if (empty($fields['stu_grade'])) {
+            return;
+        }
+
         foreach ($fields['stu_grade'] as $k => $grade) {
             if (empty($school_year)) {
                 continue;
@@ -341,18 +342,21 @@ class Scs_general
                 $fields['fill_date'][$k] = '';
             }
 
-            $update_sql = implode(', ', $update_item[$k]);
+            $update_sql = implode(', ', $update_item[$k] ?? []);
 
             if (!empty($fields['stu_class'][$k]) and !empty($fields['stu_seat_no'][$k])) {
-                $favorite_subject  = implode(';', (array) $fields['favorite_subject'][$k]);
-                $difficult_subject = implode(';', (array) $fields['difficult_subject'][$k]);
-                $expertise         = implode(';', (array) $fields['expertise'][$k]);
-                $interest          = implode(';', (array) $fields['interest'][$k]);
+                $favorite_subject  = implode(';', (array) ($fields['favorite_subject'][$k] ?? ''));
+                $difficult_subject = implode(';', (array) ($fields['difficult_subject'][$k] ?? ''));
+                $expertise         = implode(';', (array) ($fields['expertise'][$k] ?? ''));
+                $interest          = implode(';', (array) ($fields['interest'][$k] ?? ''));
+                $f                 = static function (string $col) use ($fields, $k): string {
+                    return (string) ($fields[$col][$k] ?? '');
+                };
                 $sql               = "
                 INSERT INTO `" . $xoopsDB->prefix("scs_general") . "`(
                     `stu_id`, `school_year`, `stu_grade`, `stu_class`, `stu_seat_no`, `stu_height`, `stu_weight`, `parental_relationship`, `family_atmosphere`, `father_discipline`, `mother_discipline`, `environment`, `accommodation`, `economic`, `money`, `feel`, `favorite_subject`, `difficult_subject`, `expertise`, `interest`, `club`, `cadre`, `stu_personality`, `stu_advantage`, `stu_improve`, `fill_date`, `stu_difficult`, `stu_need_help`
                 ) VALUES(
-                    '{$stu_id}', '{$school_year}', '{$grade}', '{$fields['stu_class'][$k]}', '{$fields['stu_seat_no'][$k]}', '{$fields['stu_height'][$k]}', '{$fields['stu_weight'][$k]}', '{$fields['parental_relationship'][$k]}', '{$fields['family_atmosphere'][$k]}', '{$fields['father_discipline'][$k]}', '{$fields['mother_discipline'][$k]}', '{$fields['environment'][$k]}', '{$fields['accommodation'][$k]}', '{$fields['economic'][$k]}', '{$fields['money'][$k]}', '{$fields['feel'][$k]}', '{$favorite_subject}', '{$difficult_subject}', '{$expertise}', '{$interest}', '{$fields['club'][$k]}', '{$fields['cadre'][$k]}', '{$fields['stu_personality'][$k]}', '{$fields['stu_advantage'][$k]}', '{$fields['stu_improve'][$k]}', '{$fields['fill_date'][$k]}', '{$fields['stu_difficult'][$k]}', '{$fields['stu_need_help'][$k]}'
+                    '{$stu_id}', '{$school_year}', '{$grade}', '{$f('stu_class')}', '{$f('stu_seat_no')}', '{$f('stu_height')}', '{$f('stu_weight')}', '{$f('parental_relationship')}', '{$f('family_atmosphere')}', '{$f('father_discipline')}', '{$f('mother_discipline')}', '{$f('environment')}', '{$f('accommodation')}', '{$f('economic')}', '{$f('money')}', '{$f('feel')}', '{$favorite_subject}', '{$difficult_subject}', '{$expertise}', '{$interest}', '{$f('club')}', '{$f('cadre')}', '{$f('stu_personality')}', '{$f('stu_advantage')}', '{$f('stu_improve')}', '{$f('fill_date')}', '{$f('stu_difficult')}', '{$f('stu_need_help')}'
                     )
                 ON DUPLICATE KEY UPDATE
                 $update_sql";
@@ -434,7 +438,7 @@ class Scs_general
         }
 
         if ($def_stu_grade) {
-            return $arr[$def_stu_grade];
+            return $arr[$def_stu_grade] ?? [];
         } else {
             return $arr;
         }

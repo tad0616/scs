@@ -37,3 +37,27 @@ function have_consult_power($kind = '', $stu_id = '', $consult_id = '', $consult
 {
     return Tools::chk_consult_power(__FILE__, __LINE__, $kind, $stu_id, $consult_id, $consult_uid, 'return');
 }
+
+// 註冊 Smarty 3/4/5 共用 modifier 外掛，避免 Smarty 4/5 呼叫未註冊 PHP 函式報錯
+function scs_register_smarty_plugins($xoopsTpl)
+{
+    if (!is_object($xoopsTpl) || !method_exists($xoopsTpl, 'registerPlugin')) {
+        return;
+    }
+    $modifiers = [
+        'have_scs_power'     => 'have_scs_power',
+        'have_consult_power' => 'have_consult_power',
+        'is_array'           => 'is_array',
+        'in_array'           => 'in_array',
+    ];
+    foreach ($modifiers as $name => $callback) {
+        if (isset($xoopsTpl->registered_plugins['modifier'][$name])) {
+            continue;
+        }
+        try {
+            $xoopsTpl->registerPlugin('modifier', $name, $callback);
+        } catch (\Throwable $e) {
+            // 若已由核心或其他模組註冊則略過
+        }
+    }
+}

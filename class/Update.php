@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 /**
  * Scs module
  *
@@ -38,6 +40,29 @@ class Update
     {
         global $xoopsDB;
         $sql = 'ALTER TABLE ' . $xoopsDB->prefix('scs_data_center') . " ADD `sort` mediumint(9) unsigned COMMENT '顯示順序' after `col_id`";
+        $xoopsDB->queryF($sql) or redirect_header(XOOPS_URL . '/modules/scs/admin/index.php', 30, $xoopsDB->error());
+    }
+
+    // 檢查資料表是否缺少指定索引
+    public static function chk_index($table, $index_name)
+    {
+        global $xoopsDB;
+        $table_name = $xoopsDB->prefix($table);
+        $idx        = $xoopsDB->escape((string) $index_name);
+        $sql        = "SHOW INDEX FROM `{$table_name}` WHERE Key_name = '{$idx}'";
+        $result     = $xoopsDB->query($sql);
+        if (empty($result)) {
+            return false;
+        }
+        return ($xoopsDB->getRowsNum($result) === 0);
+    }
+
+    // 新增資料表索引（可重複執行，呼叫前應先透過 chk_index 檢查）
+    public static function go_add_index($table, $index_name, $cols)
+    {
+        global $xoopsDB;
+        $table_name = $xoopsDB->prefix($table);
+        $sql        = "ALTER TABLE `{$table_name}` ADD KEY `{$index_name}` ({$cols})";
         $xoopsDB->queryF($sql) or redirect_header(XOOPS_URL . '/modules/scs/admin/index.php', 30, $xoopsDB->error());
     }
 }

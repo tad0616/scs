@@ -484,7 +484,7 @@ function scs_import_excel_es($school_year = '', $semester = '', $mode = 'scs_imp
 function get_value_of_cell($cell = "")
 {
     if (is_null($cell)) {
-        $value = $cell->setIterateOnlyExistingCells(true);
+        return '';
     } else {
         if (strstr($cell->getValue(), '=')) {
             $value = $cell->getCalculatedValue();
@@ -522,9 +522,8 @@ function scs_import_to_db_es($students = [], $school_year = '')
             }
         }
 
-        $stu = Scs_students::get('', $stud['stu_pid']);
-
-        $stu_id = $stu['stu_id'];
+        $stu    = Scs_students::get('', $stud['stu_pid']);
+        $stu_id = $stu['stu_id'] ?? 0;
         $stu_id = Scs_students::update($stu_id, $school_year, $stud, false);
         if ($stu_id > 0) {
             // 學生學年度資料
@@ -571,7 +570,7 @@ switch ($op) {
 $xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
 $xoopsTpl->assign('now_op', $op);
 $xoTheme->addStylesheet('/modules/tadtools/css/font-awesome/css/font-awesome.css');
-if ($_SEESION['bootstrap'] == 3) {
+if (($_SESSION['bootstrap'] ?? 5) == 3) {
     $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm3.css');
 } else {
     $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm4.css');

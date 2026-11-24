@@ -26,12 +26,17 @@ $checkClassAccess = static function () use ($school_year, $stu_grade, $stu_class
 
 switch ($op) {
     case 'get_teachers':
+        if (empty($_SESSION['scs_adm'])) {
+            http_response_code(403);
+            exit;
+        }
         $all_teachers = [];
         foreach (Tools::get_school_teachers() as $uid => $teacher) {
-            $all_teachers[] = ['badge badge-default' => htmlspecialchars((string) $teacher['name'] . ' (' . $teacher['uname'] . ')', ENT_QUOTES, _CHARSET), 'value' => (int) $uid];
+            $all_teachers[] = ['label' => htmlspecialchars((string) $teacher['name'] . ' (' . $teacher['uname'] . ')', ENT_QUOTES, _CHARSET), 'value' => (int) $uid];
         }
-        Utility::dd($all_teachers);
-        break;
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode($all_teachers, JSON_UNESCAPED_UNICODE);
+        exit;
     case 'get_stu_grade_option':
         $checkClassAccess();
         $option = '<option value="">請選擇年級</option>';

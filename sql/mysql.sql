@@ -37,7 +37,8 @@ CREATE TABLE `scs_consult` (
   `consult_note` text COMMENT '會談紀要',
   `consult_uid` mediumint(8) unsigned NOT NULL DEFAULT '0' COMMENT '輔導者',
   PRIMARY KEY (`consult_id`),
-  KEY `stu_id` (`stu_id`)
+  KEY `stu_id` (`stu_id`),
+  KEY `idx_consult_uid_date` (`consult_uid`,`consult_date`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 
@@ -57,7 +58,8 @@ CREATE TABLE `scs_consult_del` (
   `consult_note` text COMMENT '會談紀要',
   `consult_uid` mediumint(8) unsigned NOT NULL DEFAULT '0' COMMENT '輔導者',
   PRIMARY KEY (`consult_id`),
-  KEY `stu_id` (`stu_id`)
+  KEY `stu_id` (`stu_id`),
+  KEY `idx_consult_uid_date` (`consult_uid`,`consult_date`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 
@@ -125,7 +127,8 @@ CREATE TABLE `scs_general` (
   `fill_date` date DEFAULT NULL COMMENT '填寫日期',
   `stu_difficult` varchar(255) DEFAULT '' COMMENT '我目前遇到最大的困難是',
   `stu_need_help` varchar(255) DEFAULT '' COMMENT '我目前最需要的協助是',
-  PRIMARY KEY (`stu_id`,`stu_grade`)
+  PRIMARY KEY (`stu_id`,`stu_grade`),
+  KEY `idx_year_grade_class_seat` (`school_year`,`stu_grade`,`stu_class`,`stu_seat_no`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 
@@ -158,7 +161,8 @@ CREATE TABLE `scs_general_del` (
   `fill_date` date DEFAULT NULL COMMENT '填寫日期',
   `stu_difficult` varchar(255) DEFAULT '' COMMENT '我目前遇到最大的困難是',
   `stu_need_help` varchar(255) DEFAULT '' COMMENT '我目前最需要的協助是',
-  PRIMARY KEY (`stu_id`,`stu_grade`)
+  PRIMARY KEY (`stu_id`,`stu_grade`),
+  KEY `idx_year_grade_class_seat` (`school_year`,`stu_grade`,`stu_class`,`stu_seat_no`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 
@@ -250,7 +254,8 @@ CREATE TABLE `scs_students` (
   `note` text COMMENT '備註',
   PRIMARY KEY (`stu_id`),
   UNIQUE KEY `stu_pid` (`stu_pid`),
-  KEY `stu_no` (`stu_no`)
+  KEY `stu_no` (`stu_no`),
+  KEY `idx_stu_email` (`stu_email`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 
@@ -286,5 +291,6 @@ CREATE TABLE `scs_students_del` (
   `note` text COMMENT '備註',
   PRIMARY KEY (`stu_id`),
   UNIQUE KEY `stu_pid` (`stu_pid`),
-  KEY `stu_no` (`stu_no`)
+  KEY `stu_no` (`stu_no`),
+  KEY `idx_stu_email` (`stu_email`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;

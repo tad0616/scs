@@ -1,6 +1,9 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
+use Xmf\Request;
 use XoopsModules\Scs\Tools;
 use XoopsModules\Tadtools\DataList;
 use XoopsModules\Tadtools\FormValidator;
@@ -84,11 +87,11 @@ class Scs_consult
             $all_scs_consult[] = $all;
         }
 
-        //刪除確認的JS（附上 token 防止 CSRF）
-        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_consult_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_consult_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id={$stu_id}&consult_id=", "consult_id");
+        //刪除確認的JS（改以 POST + CSRF Token 送出）
+        Tools::render_delete_post_js('scs_consult_destroy_func', $_SERVER['PHP_SELF'], 'consult_id', [
+            'op'     => 'scs_consult_destroy',
+            'stu_id' => $stu_id,
+        ]);
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_consult', $all_scs_consult);
@@ -164,21 +167,21 @@ class Scs_consult
 
         $myts = \MyTextSanitizer::getInstance();
 
-        $consult_id  = (int) $_POST['consult_id'];
-        $stu_id      = (int) $_POST['stu_id'];
-        $stu_grade   = (int) $_POST['stu_grade'];
-        $stu_class   = (int) $_POST['stu_class'];
-        $stu_seat_no = (int) $_POST['stu_seat_no'];
+        $consult_id  = Request::getInt('consult_id', 0, 'POST');
+        $stu_id      = Request::getInt('stu_id', 0, 'POST');
+        $stu_grade   = Request::getInt('stu_grade', 0, 'POST');
+        $stu_class   = Request::getInt('stu_class', 0, 'POST');
+        $stu_seat_no = Request::getInt('stu_seat_no', 0, 'POST');
         Tools::chk_consult_power(__FILE__, __LINE__, 'create', $stu_id);
-        $consult_date       = addslashes($_POST['consult_date']);
-        $consult_start      = addslashes($_POST['consult_start']);
-        $consult_end        = addslashes($_POST['consult_end']);
-        $consult_motivation = addslashes($_POST['consult_motivation']);
-        $consult_kind       = addslashes($_POST['consult_kind']);
-        $consult_reason     = addslashes($_POST['consult_reason']);
-        $consult_method     = addslashes($_POST['consult_method']);
-        $consult_note       = addslashes($_POST['consult_note']);
-        $consult_uid        = $xoopsUser->uid();
+        $consult_date       = $xoopsDB->escape(Request::getString('consult_date', '', 'POST'));
+        $consult_start      = $xoopsDB->escape(Request::getString('consult_start', '', 'POST'));
+        $consult_end        = $xoopsDB->escape(Request::getString('consult_end', '', 'POST'));
+        $consult_motivation = $xoopsDB->escape(Request::getString('consult_motivation', '', 'POST'));
+        $consult_kind       = $xoopsDB->escape(Request::getString('consult_kind', '', 'POST'));
+        $consult_reason     = $xoopsDB->escape(Request::getString('consult_reason', '', 'POST'));
+        $consult_method     = $xoopsDB->escape(Request::getString('consult_method', '', 'POST'));
+        $consult_note       = $xoopsDB->escape(Request::getString('consult_note', '', 'POST'));
+        $consult_uid        = (int) $xoopsUser->uid();
 
         $sql = "replace into `" . $xoopsDB->prefix("scs_consult") . "` (
         `stu_id`,
@@ -234,6 +237,9 @@ class Scs_consult
         $myts = \MyTextSanitizer::getInstance();
 
         $all = self::get($consult_id);
+        if (empty($all)) {
+            redirect_header('consult.php', 3, _TAD_PERMISSION_DENIED);
+        }
 
         Tools::chk_consult_power(__FILE__, __LINE__, 'show', $all['stu_id'], $consult_id);
 
@@ -276,9 +282,10 @@ class Scs_consult
         $show_consult_id_files = $TadUpFiles->show_files('up_consult_id', true, 'thumb', true, false, null, XOOPS_URL . "/modules/scs/consult.php?op=tufdl&stu_id=$stu_id&consult_id=$consult_id", false, 0, false, '', false, '_blank');
         $xoopsTpl->assign('show_consult_id_files', $show_consult_id_files);
 
-        $del_token  = $GLOBALS['xoopsSecurity']->createToken();
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_consult_destroy_func', "{$_SERVER['PHP_SELF']}?op=scs_consult_destroy&XOOPS_TOKEN_REQUEST={$del_token}&stu_id={$stu_id}&consult_id=", "consult_id");
+        Tools::render_delete_post_js('scs_consult_destroy_func', $_SERVER['PHP_SELF'], 'consult_id', [
+            'op'     => 'scs_consult_destroy',
+            'stu_id' => $stu_id,
+        ]);
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
     }
@@ -293,31 +300,31 @@ class Scs_consult
 
         $myts = \MyTextSanitizer::getInstance();
 
-        $consult_id  = (int) $_POST['consult_id'];
-        $posted_stu_id = (int) $_POST['stu_id'];
-        $existing = self::get($consult_id);
+        $consult_id    = Request::getInt('consult_id', 0, 'POST');
+        $posted_stu_id = Request::getInt('stu_id', 0, 'POST');
+        $existing      = self::get($consult_id);
         if (empty($existing) || (int) $existing['stu_id'] !== $posted_stu_id) {
             redirect_header('consult.php', 3, _TAD_PERMISSION_DENIED);
         }
         $stu_id      = (int) $existing['stu_id'];
-        $stu_grade   = (int) $_POST['stu_grade'];
-        $stu_class   = (int) $_POST['stu_class'];
-        $stu_seat_no = (int) $_POST['stu_seat_no'];
+        $stu_grade   = Request::getInt('stu_grade', 0, 'POST');
+        $stu_class   = Request::getInt('stu_class', 0, 'POST');
+        $stu_seat_no = Request::getInt('stu_seat_no', 0, 'POST');
         Tools::chk_consult_power(__FILE__, __LINE__, 'update', $stu_id, $consult_id);
-        $consult_date       = addslashes($_POST['consult_date']);
-        $consult_start      = addslashes($_POST['consult_start']);
-        $consult_end        = addslashes($_POST['consult_end']);
-        $consult_motivation = addslashes($_POST['consult_motivation']);
-        $consult_kind       = addslashes($_POST['consult_kind']);
-        $consult_reason     = addslashes($_POST['consult_reason']);
-        $consult_method     = addslashes($_POST['consult_method']);
-        $consult_note       = addslashes($_POST['consult_note']);
-        $consult_uid        = $xoopsUser->uid();
+        $consult_date       = $xoopsDB->escape(Request::getString('consult_date', '', 'POST'));
+        $consult_start      = $xoopsDB->escape(Request::getString('consult_start', '', 'POST'));
+        $consult_end        = $xoopsDB->escape(Request::getString('consult_end', '', 'POST'));
+        $consult_motivation = $xoopsDB->escape(Request::getString('consult_motivation', '', 'POST'));
+        $consult_kind       = $xoopsDB->escape(Request::getString('consult_kind', '', 'POST'));
+        $consult_reason     = $xoopsDB->escape(Request::getString('consult_reason', '', 'POST'));
+        $consult_method     = $xoopsDB->escape(Request::getString('consult_method', '', 'POST'));
+        $consult_note       = $xoopsDB->escape(Request::getString('consult_note', '', 'POST'));
+        $consult_uid        = (int) $xoopsUser->uid();
 
         $sql = "update `" . $xoopsDB->prefix("scs_consult") . "` set
         `stu_id` = '{$stu_id}',
         `stu_grade` = '{$stu_grade}',
-        `stu_grade` = '{$stu_grade}',
+        `stu_class` = '{$stu_class}',
         `stu_seat_no` = '{$stu_seat_no}',
         `consult_date` = '{$consult_date}',
         `consult_start` = '{$consult_start}',
@@ -418,12 +425,31 @@ class Scs_consult
     {
         global $xoopsDB, $xoopsTpl;
 
+        if (empty($_SESSION['counselor']) && empty($_SESSION['tutor'])) {
+            redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+        }
+
+        $start     = Tools::safe_date($start);
+        $end       = Tools::safe_date($end);
+        $and_start = !empty($start) ? "and `consult_date` >= '{$start}'" : '';
+        $and_end   = !empty($end) ? "and `consult_date` <= '{$end}'" : '';
+
+        // 一次查詢各輔導人員的輔導筆數，避免迴圈內 N+1 查詢
+        $count_map = [];
+        $count_sql = "select `consult_uid`, count(*) as cnt from `" . $xoopsDB->prefix("scs_consult") . "`
+        where 1 {$and_start} {$and_end} group by `consult_uid`";
+        $count_res = $xoopsDB->query($count_sql) or Utility::web_error($count_sql, __FILE__, __LINE__);
+        while (list($c_uid, $cnt) = $xoopsDB->fetchRow($count_res)) {
+            $count_map[(int) $c_uid] = (int) $cnt;
+        }
+
         $sql = "select `col_sn`,`data_name`,`data_value` from `" . $xoopsDB->prefix("scs_data_center") . "`
         where `col_name`='school_year_class' and (`data_name`='counselor' or `data_name`='tutor') order by data_name";
 
         $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data_arr = [];
         while (list($year, $kind, $uid) = $xoopsDB->fetchRow($result)) {
+            $uid                    = (int) $uid;
             $data_arr[$uid]['uid']  = $uid;
             $data_arr[$uid]['year'] = $year;
             $data_arr[$uid]['kind'] = $kind;
@@ -431,7 +457,7 @@ class Scs_consult
             if (empty($data_arr[$uid]['name'])) {
                 $data_arr[$uid]['name'] = \XoopsUser::getUnameFromId($uid, 0);
             }
-            $data_arr[$uid]['num'] = sizeof(self::get_all($uid, '', $start, $end));
+            $data_arr[$uid]['num'] = $count_map[$uid] ?? 0;
         }
         $xoopsTpl->assign('data_arr', $data_arr);
         return $data_arr;
@@ -448,7 +474,7 @@ class Scs_consult
             redirect_header('consult.php', 3, '未指定教師');
         }
 
-        Tools::chk_consult_power(__FILE__, __LINE__, 'counselor_index', '', '', $consult_uid);
+        Tools::chk_consult_power(__FILE__, __LINE__, 'statistics', '', '', $consult_uid);
 
         $and_start = !empty($start) ? "and a.`consult_date` >= '{$start}'" : '';
         $and_end   = !empty($end) ? "and a.`consult_date` <= '{$end}'" : '';
@@ -509,6 +535,8 @@ class Scs_consult
             redirect_header('consult.php', 3, '未指定教師');
         }
 
+        Tools::chk_consult_power(__FILE__, __LINE__, 'statistics', '', '', $consult_uid);
+
         $and_start = !empty($start) ? "and a.`consult_date` >= '{$start}'" : '';
         $and_end   = !empty($end) ? "and a.`consult_date` <= '{$end}'" : '';
 
@@ -540,7 +568,17 @@ class Scs_consult
             $stu_id                   = $consult['stu_id'];
 
             $data_arr[$m][$stu_id][] = $consult;
-            $times[$m][$stu_id]++;
+            $times[$m][$stu_id]      = ($times[$m][$stu_id] ?? 0) + 1;
+        }
+
+        $max_times = 0;
+        foreach ($times as $month_counts) {
+            if (!empty($month_counts)) {
+                $month_max = max($month_counts);
+                if ($month_max > $max_times) {
+                    $max_times = $month_max;
+                }
+            }
         }
 
         $consult_name = \XoopsUser::getUnameFromId($consult_uid, 1);
@@ -552,14 +590,14 @@ class Scs_consult
             $all['consult_uid']  = $consult_uid;
             $all['consult_name'] = $consult_name;
             $all['data_arr']     = $data_arr;
-            $all['max_times']    = max(max($times));
+            $all['max_times']    = $max_times;
             return $all;
 
         } else {
             $xoopsTpl->assign('consult_uid', $consult_uid);
             $xoopsTpl->assign('consult_name', $consult_name);
             $xoopsTpl->assign('data_arr', Tools::html_escape($data_arr));
-            $xoopsTpl->assign('max_times', max(max($times)));
+            $xoopsTpl->assign('max_times', $max_times);
         }
     }
 

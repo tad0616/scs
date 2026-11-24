@@ -24,6 +24,8 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 }
 
 xoops_cp_header();
+require_once dirname(__DIR__) . '/function.php';
+scs_register_smarty_plugins($xoopsTpl);
 
 // Define Stylesheet and JScript
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');

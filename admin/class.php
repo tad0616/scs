@@ -83,7 +83,7 @@ function save_class_teacher($school_year, $class_teacher)
                 $data_arr[$class][$i] = $uid_name;
             }
         } else {
-            if ($val and is_integer($val)) {
+            if ($val and is_numeric($val)) {
                 $uid_name = \XoopsUser::getUnameFromId($val, 1);
                 if (empty($uid_name)) {
                     $uid_name = \XoopsUser::getUnameFromId($val, 0);
@@ -118,7 +118,7 @@ switch ($op) {
 $xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
 $xoopsTpl->assign('now_op', $op);
 $xoTheme->addStylesheet('/modules/tadtools/css/font-awesome/css/font-awesome.css');
-if ($_SEESION['bootstrap'] == 4) {
+if (($_SESSION['bootstrap'] ?? 5) == 4) {
     $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm4.css');
 } else {
     $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm3.css');

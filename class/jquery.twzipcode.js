@@ -301,7 +301,7 @@
                     }
                     wrap.district.append(tpl.join('')).trigger('change');
                 } else {
-                    wrap.county.find('option:first').prop('selected', true);
+                    wrap.county.find('option').first().prop('selected', true);
                     self.reset('district');
                 }
                 // County callback binding
@@ -453,9 +453,9 @@
                 container = self.container,
                 opts = self.options,
                 role = {
-                    county: container.find('[data-role=county]:first'),
-                    district: container.find('[data-role=district]:first'),
-                    zipcode: container.find('[data-role=zipcode]:first')
+                    county: container.find('[data-role=county]').first(),
+                    district: container.find('[data-role=district]').first(),
+                    zipcode: container.find('[data-role=zipcode]').first()
                 },
                 countyName = role.county.data('name') || opts.countyName,
                 districtName = role.district.data('name') || opts.districtName,
@@ -480,9 +480,9 @@
                 .appendTo(role.zipcode.length ? role.zipcode : container);
 
             self.wrap = {
-                'county': container.find('select[name="' + countyName + '"]:first'),
-                'district': container.find('select[name="' + districtName + '"]:first'),
-                'zipcode': container.find('input[type=text][name="' + zipcodeName + '"]:first')
+                'county': container.find('select[name="' + countyName + '"]').first(),
+                'district': container.find('select[name="' + districtName + '"]').first(),
+                'zipcode': container.find('input[type=text][name="' + zipcodeName + '"]').first()
             };
 
             if (true === opts.zipcodeIntoDistrict) {

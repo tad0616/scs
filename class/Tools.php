@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Scs\Scs_general;
 use XoopsModules\Tadtools\TadDataCenter;
 use XoopsModules\Tadtools\Utility;
@@ -224,8 +226,7 @@ class Tools
         if ($mode == 'return') {
             return false;
         } else {
-            $file = \addslashes($file);
-            redirect_header($_SERVER['HTTP_REFERER'], 3, _TAD_PERMISSION_DENIED . "<div>$file:$line</div>");
+            redirect_header(self::safe_referer('index.php'), 3, _TAD_PERMISSION_DENIED);
         }
 
     }
@@ -373,8 +374,7 @@ class Tools
         if ($mode == 'return') {
             return false;
         } else {
-            $file = \addslashes($file);
-            redirect_header($_SERVER['HTTP_REFERER'], 3, _TAD_PERMISSION_DENIED . "<div>$file:$line</div>");
+            redirect_header(self::safe_referer('index.php'), 3, _TAD_PERMISSION_DENIED);
         }
 
     }
@@ -388,9 +388,11 @@ class Tools
         $setup = $TadDataCenter->getData();
         $xoopsTpl->assign('setup', $setup);
         $now       = time();
-        $start     = strtotime($setup['stu_start_sign'][0]);
-        $stop      = strtotime($setup['stu_stop_sign'][0]);
-        $edit_able = ($now >= $start and $now <= $stop) ? true : false;
+        $start_str = $setup['stu_start_sign'][0] ?? '';
+        $stop_str  = $setup['stu_stop_sign'][0] ?? '';
+        $start     = $start_str !== '' ? strtotime($start_str) : false;
+        $stop      = $stop_str !== '' ? strtotime($stop_str) : false;
+        $edit_able = ($start !== false && $stop !== false && $now >= $start && $now <= $stop);
         $xoopsTpl->assign('edit_able', $edit_able);
         return $edit_able;
     }
@@ -468,7 +470,7 @@ class Tools
         $stu_grade_arr            = self::get_general_data_arr('scs_general', 'stu_grade', $condition);
         $xoopsTpl->assign('stu_grade_arr', $stu_grade_arr);
 
-        $menu_stu_grade = $school_year_to_grade[$school_year];
+        $menu_stu_grade = $school_year_to_grade[$school_year] ?? '';
 
         if (!empty($menu_stu_grade)) {
             if ($stu_id) {
@@ -540,14 +542,18 @@ class Tools
     }
 
     //轉為民國
-    public static function tw_birthday($birthday = '', $stu_id)
+    public static function tw_birthday($birthday = '', $stu_id = '')
     {
-        list($y, $m, $d) = explode('-', $birthday);
+        $parts = explode('-', (string) $birthday);
+        if (count($parts) < 3) {
+            return '';
+        }
+        list($y, $m, $d) = $parts;
         if (empty($y) || \is_numeric($y) === false) {
-            return;
+            return '';
         }
 
-        $y = $y - 1911;
+        $y = (int) $y - 1911;
         return "{$y}-{$m}-{$d}";
     }
 
@@ -658,5 +664,70 @@ class Tools
             return $key;
         }
         return null;
+    }
+
+    // 取得安全的站內來源網址，避免開放重導向與未定義 HTTP_REFERER
+    public static function safe_referer($default = 'index.php')
+    {
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        if ($referer !== '' && defined('XOOPS_URL') && strpos($referer, XOOPS_URL) === 0) {
+            return $referer;
+        }
+        return $default;
+    }
+
+    // 以 SweetAlert 確認後透過 POST 表單送出刪除請求（含 XOOPS CSRF Token）
+    public static function render_delete_post_js($func_name, $action_url, $id_field, $extra_fields = [])
+    {
+        global $xoTheme;
+        if (!is_object($xoTheme)) {
+            return;
+        }
+        xoops_loadLanguage('main', 'tadtools');
+        $title   = defined('_TAD_DEL_CONFIRM_TITLE') ? _TAD_DEL_CONFIRM_TITLE : '確定要刪除此資料？';
+        $text    = defined('_TAD_DEL_CONFIRM_TEXT') ? _TAD_DEL_CONFIRM_TEXT : '刪除後資料將無法復原';
+        $btn     = defined('_TAD_DEL_CONFIRM_BTN') ? _TAD_DEL_CONFIRM_BTN : '確定刪除';
+        $token   = $GLOBALS['xoopsSecurity']->createToken();
+        $fields  = array_merge($extra_fields, ['XOOPS_TOKEN_REQUEST' => $token]);
+
+        $xoTheme->addStylesheet('modules/tadtools/sweet-alert/sweet-alert.css');
+        $xoTheme->addScript('modules/tadtools/sweet-alert/sweet-alert.js');
+
+        $action_js = json_encode((string) $action_url, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $id_js     = json_encode((string) $id_field, JSON_UNESCAPED_UNICODE);
+        $fields_js = json_encode($fields, JSON_UNESCAPED_UNICODE);
+        $title_js  = json_encode($title, JSON_UNESCAPED_UNICODE);
+        $text_js   = json_encode($text, JSON_UNESCAPED_UNICODE);
+        $btn_js    = json_encode($btn, JSON_UNESCAPED_UNICODE);
+
+        $xoTheme->addScript('', null, "
+        function {$func_name}(targetId){
+            swal({
+                title: {$title_js},
+                text: {$text_js},
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DD6B55',
+                confirmButtonText: {$btn_js},
+                closeOnConfirm: false,
+                allowOutsideClick: true
+            }, function(){
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = {$action_js};
+                var fields = {$fields_js};
+                fields[{$id_js}] = targetId;
+                Object.keys(fields).forEach(function(k){
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = k;
+                    input.value = fields[k];
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            });
+        }
+        ");
     }
 }

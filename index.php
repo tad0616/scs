@@ -32,10 +32,10 @@ use XoopsModules\Tadtools\Utility;
 require_once __DIR__ . '/header.php';
 $GLOBALS['xoopsOption']['template_main'] = 'scs_index.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
+scs_register_smarty_plugins($xoopsTpl);
 if (!$xoopsUser) {
     redirect_header(XOOPS_URL, 3, '無權限');
 }
-Utility::test($_SESSION, 'session', 'dd');
 /*-----------功能函數區----------*/
 
 /*-----------變數過濾----------*/
@@ -71,7 +71,10 @@ switch ($op) {
 
     //刪除資料
     case 'scs_students_destroy':
-        // 刪除需驗證 token 與刪除權限（先檢查，避免部分資料先被刪除）
+        // 刪除僅接受 POST 並驗證 token 與刪除權限
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        }
         Utility::xoops_security_check();
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
         Scs_brother_sister::destroy($stu_id, $school_year);
@@ -104,7 +107,8 @@ switch ($op) {
     //修改用表單
     case 'scs_students_edit':
     case 'scs_students_create':
-        $readonly = '';
+        $readonly   = '';
+        $edit_grade = [];
         if ($_SESSION['stu_id']) {
             $edit_able = Tools::stu_edit_able();
             if (!$edit_able) {
@@ -125,7 +129,6 @@ switch ($op) {
         Scs_guardian::create($stu_id, $school_year);
         Scs_brother_sister::create($stu_id, $school_year);
         Tools::menu_option($stu_id, $school_year);
-        Utility::test($_SESSION, 'session', 'dd');
 
         $EasyResponsiveTabs = new EasyResponsiveTabs('#demoTab');
         $EasyResponsiveTabs->rander();

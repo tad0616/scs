@@ -27,12 +27,12 @@
         <{foreach from=$data_arr key=uid item=data}>
             <tr id="tr_<{$data.consult_id}>">
                 <td>
-                    <{$data.name}>（<{if $data.kind=='counselor'}>輔導主任<{else}>專任輔導教師<{/if}>）
+                    <{$data.name|default:''|escape}>（<{if $data.kind=='counselor'}>輔導主任<{else}>專任輔導教師<{/if}>）
                 </td>
 
                 <td>
                     <{if 'statistics'|have_consult_power:'':'':$uid}>
-                        <a href="consult.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start}>&end=<{$smarty.get.end}>">共 <{$data.num}> 筆輔導紀錄</a>
+                        <a href="consult.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start|default:''|escape:'url'}>&end=<{$smarty.get.end|default:''|escape:'url'}>">共 <{$data.num}> 筆輔導紀錄</a>
                     <{else}>
                         共 <{$data.num}> 筆輔導紀錄
                     <{/if}>
@@ -41,21 +41,21 @@
 
                 <td>
                     <{if 'statistics'|have_consult_power:'':'':$uid}>
-                        <a href="pdf_consult_all.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start}>&end=<{$smarty.get.end}>"><img src="images/pdf.png"></a>
-                        <a href="excel_consult_all.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start}>&end=<{$smarty.get.end}>"><img src="images/xls.png"></a>
+                        <a href="pdf_consult_all.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start|default:''|escape:'url'}>&end=<{$smarty.get.end|default:''|escape:'url'}>"><img src="images/pdf.png"></a>
+                        <a href="excel_consult_all.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start|default:''|escape:'url'}>&end=<{$smarty.get.end|default:''|escape:'url'}>"><img src="images/xls.png"></a>
                     <{/if}>
                 </td>
 
                 <td>
                     <{if 'statistics'|have_consult_power:'':'':$uid}>
-                        <a href="pdf_consult_month.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start}>&end=<{$smarty.get.end}>"><img src="images/pdf.png"></a>
-                        <a href="excel_consult_month.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start}>&end=<{$smarty.get.end}>"><img src="images/xls.png"></a>
+                        <a href="pdf_consult_month.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start|default:''|escape:'url'}>&end=<{$smarty.get.end|default:''|escape:'url'}>"><img src="images/pdf.png"></a>
+                        <a href="excel_consult_month.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start|default:''|escape:'url'}>&end=<{$smarty.get.end|default:''|escape:'url'}>"><img src="images/xls.png"></a>
                     <{/if}>
                 </td>
 
                 <td>
                     <{if 'statistics'|have_consult_power:'':'':$uid}>
-                        <a href="excel_edu_month.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start}>&end=<{$smarty.get.end}>"><img src="images/xls.png"></a>
+                        <a href="excel_edu_month.php?consult_uid=<{$uid|default:''}>&start=<{$smarty.get.start|default:''|escape:'url'}>&end=<{$smarty.get.end|default:''|escape:'url'}>"><img src="images/xls.png"></a>
                     <{/if}>
                 </td>
             </tr>

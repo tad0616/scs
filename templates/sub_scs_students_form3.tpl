@@ -15,7 +15,7 @@
                         <select name="scs_general[favorite_subject][<{$stage|default:''}>][]" id="favorite_subject<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
                             <{foreach from=$favorite_subject_arr key=k item=opt}>
-                                <option value="<{$opt|default:''}>" <{if is_array($general.$stage.favorite_subject) && $opt|in_array:$general.$stage.favorite_subject}>selected="selected"<{/if}>><{$opt|default:''}></option>
+                                <option value="<{$opt|default:''}>" <{if $general.$stage.favorite_subject|default:null|is_array && $opt|in_array:$general.$stage.favorite_subject}>selected="selected"<{/if}>><{$opt|default:''}></option>
                             <{/foreach}>
                         </select>
                     <{else}>
@@ -41,7 +41,7 @@
                         <select name="scs_general[difficult_subject][<{$stage|default:''}>][]" id="difficult_subject<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
                             <{foreach from=$difficult_subject_arr key=k item=opt}>
-                                <option value="<{$opt|default:''}>" <{if is_array($general.$stage.difficult_subject) &&  $opt|in_array:$general.$stage.difficult_subject}>selected="selected"<{/if}>><{$opt|default:''}></option>
+                                <option value="<{$opt|default:''}>" <{if $general.$stage.difficult_subject|default:null|is_array && $opt|in_array:$general.$stage.difficult_subject}>selected="selected"<{/if}>><{$opt|default:''}></option>
                             <{/foreach}>
                         </select>
                     <{else}>
@@ -66,7 +66,7 @@
                         <select name="scs_general[expertise][<{$stage|default:''}>][]" id="expertise<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
                             <{foreach from=$expertise_arr key=k item=opt}>
-                                <option value="<{$opt|default:''}>" <{if is_array($general.$stage.expertise) && $opt|in_array:$general.$stage.expertise}>selected="selected"<{/if}>><{$opt|default:''}></option>
+                                <option value="<{$opt|default:''}>" <{if $general.$stage.expertise|default:null|is_array && $opt|in_array:$general.$stage.expertise}>selected="selected"<{/if}>><{$opt|default:''}></option>
                             <{/foreach}>
                         </select>
                     <{else}>
@@ -92,7 +92,7 @@
                         <select name="scs_general[interest][<{$stage|default:''}>][]" id="interest<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
                             <{foreach from=$interest_arr key=k item=opt}>
-                                <option value="<{$opt|default:''}>" <{if is_array($general.$stage.interest) && $opt|in_array:$general.$stage.interest}>selected="selected"<{/if}>><{$opt|default:''}></option>
+                                <option value="<{$opt|default:''}>" <{if $general.$stage.interest|default:null|is_array && $opt|in_array:$general.$stage.interest}>selected="selected"<{/if}>><{$opt|default:''}></option>
                             <{/foreach}>
                         </select>
                     <{else}>

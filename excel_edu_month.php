@@ -34,8 +34,12 @@ if (($start !== '' && !preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $start)) || 
     exit;
 }
 
-list($y, $m) = explode('-', $start);
-$y           = $y - 1911;
+$y = 0;
+$m = '';
+if ($start !== '') {
+    list($y, $m) = explode('-', $start);
+    $y           = (int) $y - 1911;
+}
 
 if (empty($consult_uid)) {
     redirect_header($_SERVER['HTTP_REFERER'], 3, '未指定教師');
@@ -132,7 +136,7 @@ foreach ($consult['data_arr'] as $m => $data) {
     foreach ($data as $stu_id => $stu) {
         $stu_grade = $stu[0]['stu_grade'];
         $stu_sex   = $stu[0]['stu_sex'];
-        $consult_stu[$stu_grade][$stu_sex]++;
+        $consult_stu[$stu_grade][$stu_sex] = ($consult_stu[$stu_grade][$stu_sex] ?? 0) + 1;
     }
 }
 
@@ -144,8 +148,8 @@ foreach ($consult_stu as $stu_grade => $stu_grade_arr) {
         $objActSheet->setCellValue("A{$i}", $consult['consult_name'])
             ->setCellValue("B{$i}", 11)
             ->setCellValue("C{$i}", $stu_grade)
-            ->setCellValue("D{$i}", (int) $stu_sex['男'])
-            ->setCellValue("E{$i}", (int) $stu_sex['女']);
+            ->setCellValue("D{$i}", (int) ($stu_sex['男'] ?? 0))
+            ->setCellValue("E{$i}", (int) ($stu_sex['女'] ?? 0));
     }
 }
 

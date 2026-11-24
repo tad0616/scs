@@ -1,13 +1,13 @@
 <{if $smarty.session.stu_id|default:false}>
     <div class="row">
         <div class="col-md-9">
-            <{if $setup.stu_start_sign.0}>
-                <{$setup.stu_start_sign.0}> 開放填寫
+            <{if $setup.stu_start_sign.0|default:false}>
+                <{$setup.stu_start_sign.0|default:''|escape}> 開放填寫
             <{else}>
                 即日起開放填寫
             <{/if}>
-            <{if $setup.stu_stop_sign.0}>
-                ，<{$setup.stu_stop_sign.0}> 停止填寫
+            <{if $setup.stu_stop_sign.0|default:false}>
+                ，<{$setup.stu_stop_sign.0|default:''|escape}> 停止填寫
             <{/if}>
         </div>
         <div class="col-md-3 text-right">
@@ -122,10 +122,10 @@
                 <{if $smarty.session.scs_adm|default:false}>
                     管理員
                 <{/if}>
-                <{if is_array($smarty.session.counselor) and $school_year|in_array:$smarty.session.counselor}>
+                <{if $smarty.session.counselor|default:null|is_array and $school_year|in_array:$smarty.session.counselor}>
                     輔導主任
                 <{/if}>
-                <{if is_array($smarty.session.tutor) and $school_year|in_array:$smarty.session.tutor}>
+                <{if $smarty.session.tutor|default:null|is_array and $school_year|in_array:$smarty.session.tutor}>
                     專任輔導教師
                 <{/if}>
                 <{if $smarty.session.tea_class_arr|default:false}>
@@ -151,10 +151,10 @@
                 });
             });
             $('#stu_class').on('change', function(){
-                location.href="<{$smarty.server.PHP_SELF}>?op=<{$now_op|default:''}>&school_year="+$('#school_year').val()+"&stu_grade="+$('#stu_grade').val()+"&stu_class="+$('#stu_class').val();
+                location.href="<{$smarty.server.PHP_SELF|escape}>?op=<{$now_op|default:''|escape:'url'}>&school_year="+$('#school_year').val()+"&stu_grade="+$('#stu_grade').val()+"&stu_class="+$('#stu_class').val();
             });
             $('#stu_id').on('change', function(){
-                location.href="<{$smarty.server.PHP_SELF}>?op=<{$now_op|default:''}>&school_year="+$('#school_year').val()+"&stu_grade="+$('#stu_grade').val()+"&stu_class="+$('#stu_class').val()+"&stu_id="+$('#stu_id').val();
+                location.href="<{$smarty.server.PHP_SELF|escape}>?op=<{$now_op|default:''|escape:'url'}>&school_year="+$('#school_year').val()+"&stu_grade="+$('#stu_grade').val()+"&stu_class="+$('#stu_class').val()+"&stu_id="+$('#stu_id').val();
             });
         });
     </script>
@@ -162,6 +162,12 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
-        $('[data-toggle="tooltip"]').tooltip();
+        document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(function(el) {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+                new bootstrap.Tooltip(el);
+            } else if (typeof jQuery !== 'undefined' && typeof jQuery.fn.tooltip === 'function') {
+                jQuery(el).tooltip();
+            }
+        });
     });
 </script>

@@ -25,6 +25,7 @@ use XoopsModules\Tadtools\Utility;
 require_once __DIR__ . '/header.php';
 $GLOBALS['xoopsOption']['template_main'] = 'scs_consult.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
+scs_register_smarty_plugins($xoopsTpl);
 if (!$_SESSION['counselor'] and !$_SESSION['tutor'] and !$_SESSION['tea_class_arr']) {
     redirect_header('index.php', 3, '無權限');
 }
@@ -79,6 +80,9 @@ switch ($op) {
 
     //刪除資料
     case 'scs_consult_destroy':
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        }
         Utility::xoops_security_check();
         Scs_consult::destroy($stu_id, $consult_id);
         header("location: {$_SERVER['PHP_SELF']}?stu_id=$stu_id");

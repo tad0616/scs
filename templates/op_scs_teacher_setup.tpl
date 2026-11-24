@@ -47,7 +47,7 @@
                     <select class="form-control teacher_picker" name="class_teacher[counselor]">
                         <option value="">請選擇輔導主任</option>
                         <{foreach from=$teachers key=uid item=teacher}>
-                            <option value="<{$uid|default:''}>" <{if isset($setup.counselor.0) && $setup.counselor.0==$uid}>selected<{/if}>><{$teacher.name}>（<{$teacher.uname}>）</option>
+                            <option value="<{$uid|default:''}>" <{if isset($setup.counselor.0) && $setup.counselor.0==$uid}>selected<{/if}>><{$teacher.name|default:''|escape}>（<{$teacher.uname|default:''|escape}>）</option>
                         <{/foreach}>
                     </select>
                 </div>
@@ -64,7 +64,7 @@
                     <select class="form-control teacher_picker" name="class_teacher[tutor][]" multiple size=10>
                         <option value="">請選擇專任輔導教師</option>
                         <{foreach from=$teachers key=uid item=teacher}>
-                            <option value="<{$uid|default:''}>" <{if isset($setup.tutor) && $setup.tutor|is_array && $uid|in_array:$setup.tutor}>selected<{/if}>><{$teacher.name}>（<{$teacher.uname}>）</option>
+                            <option value="<{$uid|default:''}>" <{if isset($setup.tutor) && $setup.tutor|is_array && $uid|in_array:$setup.tutor}>selected<{/if}>><{$teacher.name|default:''|escape}>（<{$teacher.uname|default:''|escape}>）</option>
                         <{/foreach}>
                     </select>
                 </div>
@@ -77,7 +77,7 @@
                     開始填寫日期
                 </label>
                 <div class="col-md-7">
-                    <input type="text" name="class_teacher[stu_start_sign]" id="stu_start_sign" class="form-control" value="<{$setup.stu_start_sign.0}>"  onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="">
+                    <input type="text" name="class_teacher[stu_start_sign]" id="stu_start_sign" class="form-control" value="<{$setup.stu_start_sign.0|default:''|escape}>"  onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="">
                 </div>
             </div>
             <div class="form-group row mb-3 custom-gutter">
@@ -85,7 +85,7 @@
                     結束填寫日期
                 </label>
                 <div class="col-md-7">
-                    <input type="text" name="class_teacher[stu_stop_sign]" id="stu_stop_sign" class="form-control" value="<{$setup.stu_stop_sign.0}>"  onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="">
+                    <input type="text" name="class_teacher[stu_stop_sign]" id="stu_stop_sign" class="form-control" value="<{$setup.stu_stop_sign.0|default:''|escape}>"  onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="">
                 </div>
             </div>
             <div class="text-right">
@@ -111,7 +111,7 @@
                             <select class="form-control teacher_picker" name="class_teacher[<{$class_key|default:''}>]">
                                 <option value="">請選擇導師</option>
                                 <{foreach from=$teachers key=uid item=teacher}>
-                                    <option value="<{$uid|default:''}>" <{if $setup.$class_key.0==$uid}>selected<{/if}>><{$teacher.name}>（<{$teacher.uname}>）</option>
+                                    <option value="<{$uid|default:''}>" <{if isset($setup.$class_key.0) && $setup.$class_key.0==$uid}>selected<{/if}>><{$teacher.name|default:''|escape}>（<{$teacher.uname|default:''|escape}>）</option>
                                 <{/foreach}>
                             </select>
                         </div>

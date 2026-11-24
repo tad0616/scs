@@ -97,7 +97,7 @@ foreach ($consult['data_arr'] as $m => $data) {
         $n     = 4;
         for ($j = 0; $j <= $consult['max_times']; $j++) {
             $col = num2alpha($n);
-            $objActSheet->setCellValue("{$col}{$i}", $stu[$j]['consult_cdate']);
+            $objActSheet->setCellValue("{$col}{$i}", $stu[$j]['consult_cdate'] ?? '');
             $n++;
         }
 

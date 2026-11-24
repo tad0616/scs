@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Scs;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Scs\Tools;
 use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\Utility;
@@ -55,11 +57,6 @@ class Scs_brother_sister
 
             $all_scs_brother_sister[] = $all;
         }
-
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('scs_brother_sister_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=scs_brother_sister_destroy&stu_id_bs_relationship=", "stu_id_bs_relationship");
 
         $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
         $xoopsTpl->assign('all_scs_brother_sister', $all_scs_brother_sister);
@@ -171,7 +168,7 @@ class Scs_brother_sister
                 if (is_array($val)) {
                     continue;
                 }
-                $$col[$key] = addslashes($val);
+                $$col[$key] = $xoopsDB->escape((string) $val);
             }
         }
 
@@ -179,6 +176,10 @@ class Scs_brother_sister
             if (empty($relationship)) {
                 continue;
             }
+            $name   = $bs_name[$k] ?? '';
+            $year   = (int) ($bs_year[$k] ?? 0);
+            $school = $bs_school[$k] ?? '';
+            $note   = $bs_note[$k] ?? '';
             $sql = "
             INSERT INTO `" . $xoopsDB->prefix("scs_brother_sister") . "`(
                 `stu_id`,
@@ -189,19 +190,19 @@ class Scs_brother_sister
                 `bs_note`
             ) VALUES(
                 '{$stu_id}',
-                '{$bs_name[$k]}',
+                '{$name}',
                 '{$relationship}',
-                '{$bs_year[$k]}',
-                '{$bs_school[$k]}',
-                '{$bs_note[$k]}'
+                '{$year}',
+                '{$school}',
+                '{$note}'
                 )
             ON DUPLICATE KEY UPDATE
                 `stu_id` = '{$stu_id}',
-                `bs_name` = '{$bs_name[$k]}',
+                `bs_name` = '{$name}',
                 `bs_relationship` = '{$relationship}',
-                `bs_year` = '{$bs_year[$k]}',
-                `bs_school` = '{$bs_school[$k]}',
-                `bs_note` = '{$bs_note[$k]}'";
+                `bs_year` = '{$year}',
+                `bs_school` = '{$school}',
+                `bs_note` = '{$note}'";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         }
     }
