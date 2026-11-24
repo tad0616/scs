@@ -160,64 +160,71 @@ class Tools
         // 專輔教師  全部           不可            不可            不可
         // 班級導師  自己班學生     自己班學生       不可            不可
         // 班級學生  自己           自己(限制時程內) 不可            不可
+        $check_year    = !empty($school_year) ? (int) $school_year : (int) self::get_school_year();
+        $is_adm        = !empty($_SESSION['scs_adm']);
+        $is_counselor  = is_array($_SESSION['counselor'] ?? null) && in_array($check_year, $_SESSION['counselor']);
+        $is_tutor      = is_array($_SESSION['tutor'] ?? null) && in_array($check_year, $_SESSION['tutor']);
+        $tea_class_arr = is_array($_SESSION['tea_class_arr'] ?? null) ? $_SESSION['tea_class_arr'] : [];
+        $session_stu   = !empty($_SESSION['stu_id']) ? (int) $_SESSION['stu_id'] : 0;
+
         switch ($kind) {
             case 'index':
-                if ($_SESSION['scs_adm'] or (!empty($school_year) && (in_array($school_year, (array) $_SESSION['counselor']) or in_array($school_year, (array) $_SESSION['tutor'])))) {
+                if ($is_adm || (!empty($school_year) && ($is_counselor || $is_tutor))) {
                     return true;
-                } elseif ($_SESSION['tea_class_arr']) {
-                    if (in_array("{$school_year}-{$stu_grade}-{$stu_class}", (array) $_SESSION['tea_class_arr'])) {
+                } elseif (!empty($tea_class_arr)) {
+                    if (in_array("{$school_year}-{$stu_grade}-{$stu_class}", $tea_class_arr)) {
                         return true;
                     }
                 }
                 break;
 
             case 'show':
-                if ($_SESSION['scs_adm'] or in_array($school_year, (array) $_SESSION['counselor']) or in_array($school_year, (array) $_SESSION['tutor'])) {
+                if ($is_adm || $is_counselor || $is_tutor) {
                     return true;
-                } elseif ($_SESSION['tea_class_arr']) {
-                    $stu = Scs_general::get($stu_id);
+                } elseif (!empty($tea_class_arr)) {
+                    $stu = (array) Scs_general::get($stu_id);
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        if (in_array($student['grade_class'], $tea_class_arr)) {
                             return true;
                         }
                     }
-                } elseif ($_SESSION['stu_id'] and $_SESSION['stu_id'] == $stu_id) {
+                } elseif ($session_stu && $session_stu === (int) $stu_id) {
                     return true;
                 }
                 break;
 
             case 'create':
-                if ($_SESSION['scs_adm'] or in_array($school_year, (array) $_SESSION['counselor'])) {
+                if ($is_adm || $is_counselor) {
                     return true;
-                } elseif ($_SESSION['tea_class_arr']) {
-                    $stu = Scs_general::get($stu_id);
+                } elseif (!empty($tea_class_arr)) {
+                    $stu = (array) Scs_general::get($stu_id);
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        if (in_array($student['grade_class'], $tea_class_arr)) {
                             return true;
                         }
                     }
-                } elseif ($_SESSION['stu_id'] and $_SESSION['stu_id'] == $stu_id and self::stu_edit_able()) {
+                } elseif ($session_stu && $session_stu === (int) $stu_id && self::stu_edit_able()) {
                     return true;
                 }
                 break;
 
             case 'update':
-                if ($_SESSION['scs_adm'] or in_array($school_year, (array) $_SESSION['counselor'])) {
+                if ($is_adm || $is_counselor) {
                     return true;
-                } elseif ($_SESSION['tea_class_arr']) {
-                    $stu = Scs_general::get($stu_id);
+                } elseif (!empty($tea_class_arr)) {
+                    $stu = (array) Scs_general::get($stu_id);
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        if (in_array($student['grade_class'], $tea_class_arr)) {
                             return true;
                         }
                     }
-                } elseif ($_SESSION['stu_id'] and $_SESSION['stu_id'] == $stu_id and self::stu_edit_able()) {
+                } elseif ($session_stu && $session_stu === (int) $stu_id && self::stu_edit_able()) {
                     return true;
                 }
                 break;
 
             case 'destroy':
-                if ($_SESSION['scs_adm'] or in_array($school_year, (array) $_SESSION['counselor'])) {
+                if ($is_adm || $is_counselor) {
                     return true;
                 }
                 break;
