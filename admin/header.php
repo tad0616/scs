@@ -24,8 +24,10 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 }
 
 xoops_cp_header();
+require_once dirname(__DIR__) . '/preloads/autoloader.php';
 require_once dirname(__DIR__) . '/function.php';
 scs_register_smarty_plugins($xoopsTpl);
+\XoopsModules\Scs\Tools::check_tad_base_notice($xoopsTpl);
 
 // Define Stylesheet and JScript
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');

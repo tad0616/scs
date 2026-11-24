@@ -48,21 +48,21 @@ function scs_import_excel_es($school_year = '', $semester = '', $mode = 'scs_imp
         redirect_header($_SERVER['PHP_SELF'], 3, '請上傳 xlsx 格式的檔案');
     }
 
-    require XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
-    $reader   = \PHPExcel_IOFactory::createReader('Excel2007');
-    $PHPExcel = $reader->load($_FILES['userfile']['tmp_name']); // 檔案名稱
+    Tools::load_phpspreadsheet($_SERVER['PHP_SELF']);
+    $reader      = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+    $spreadsheet = $reader->load($_FILES['userfile']['tmp_name']); // 檔案名稱
 
-    $sheet         = $PHPExcel->getSheet(0); // 讀取第一個工作表(編號從 0 開始)
+    $sheet         = $spreadsheet->getSheet(0); // 讀取第一個工作表(編號從 0 開始)
     $highestRow    = $sheet->getHighestRow(); // 取得總列數
     $colString     = $sheet->getHighestDataColumn();
-    $highestColumn = \PHPExcel_Cell::columnIndexFromString($colString);
+    $highestColumn = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($colString);
 
     $myts = MyTextSanitizer::getInstance();
     $data = $students = array();
     for ($row = 3; $row <= $highestRow; $row++) {
-        //讀取一列中的每一格
+        //讀取一列中的每一格（維持 0-based $col 對應既有欄位編號）
         for ($col = 0; $col < $highestColumn; $col++) {
-            $cell             = $sheet->getCellByColumnAndRow($col, $row);
+            $cell             = $sheet->getCell(\PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1) . $row);
             // 寫入資料庫時各 update() 會自行跳脫，這裡不要先 addslashes，以免多存反斜線
             $val              = get_value_of_cell($cell);
             $data[$row][$col] = $val;
@@ -486,14 +486,15 @@ function get_value_of_cell($cell = "")
     if (is_null($cell)) {
         return '';
     } else {
-        if (strstr($cell->getValue(), '=')) {
+        $raw = $cell->getValue();
+        if ($raw instanceof \PhpOffice\PhpSpreadsheet\RichText\RichText) {
+            $value = $raw->getPlainText();
+        } elseif (is_string($raw) && strpos($raw, '=') === 0) {
             $value = $cell->getCalculatedValue();
-        } elseif ($cell->getValue() instanceof PHPExcel_RichText) {
-            $value = $cell->getValue()->getPlainText();
-        } elseif (PHPExcel_Shared_Date::isDateTime($cell)) {
-            $value = PHPExcel_Shared_Date::ExcelToPHPObject($cell->getValue())->format('Y-m-d');
+        } elseif (\PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cell) && is_numeric($raw)) {
+            $value = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($raw)->format('Y-m-d');
         } else {
-            $value = $cell->getValue();
+            $value = $raw ?? '';
         }
     }
     return $value;

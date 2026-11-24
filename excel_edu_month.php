@@ -54,21 +54,19 @@ $title = "教育部每月輔導統計";
 /** Error reporting */
 error_reporting(E_ALL);
 
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入 PHPExcel_IOFactory 物件庫
-$objPHPExcel = new PHPExcel(); //實體化Excel
-$objPHPExcel->createSheet(); //建立新的工作表，上面那三行再來一次，編號要改
+Tools::load_phpspreadsheet('consult.php');
+$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet(); // 實體化 Spreadsheet
 $objPHPExcel->setActiveSheetIndex(0);
-$objActSheet = $objPHPExcel->getActiveSheet(); //指定預設工作表為 $objActSheet
-$objActSheet->setTitle('1.當月個案'); //設定標題
+$objActSheet = $objPHPExcel->getActiveSheet(); // 指定預設工作表為 $objActSheet
+$objActSheet->setTitle('1.當月個案'); // 設定標題
 
-$styleArray = array(
-    'borders' => array(
-        'allborders' => array(
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
-        ),
-    ),
-);
+$styleArray = [
+    'borders' => [
+        'allBorders' => [
+            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+        ],
+    ],
+];
 
 $objActSheet->getColumnDimension('A')->setWidth(10);
 $objActSheet->getColumnDimension('B')->setWidth(10);
@@ -86,7 +84,7 @@ $objActSheet->setCellValue('A2', '教師編碼')
     ->setCellValue('E2', '新案舊案')
     ->setCellValue('F2', '晤談次數');
 
-$objActSheet->getStyle("A2:F2")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
+$objActSheet->getStyle("A2:F2")->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
 
 $i = 2;
 foreach ($consult['data_arr'] as $m => $data) {
@@ -107,8 +105,8 @@ foreach ($consult['data_arr'] as $m => $data) {
 $objActSheet->getStyle("A2:F{$i}")->applyFromArray($styleArray);
 
 $objActSheet->getStyle("A1:F{$i}")->getAlignment()
-    ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER) //垂直置中
-    ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); //水平置中
+    ->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER) //垂直置中
+    ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER); //水平置中
 
 $objPHPExcel->createSheet(); //建立新的工作表，上面那三行再來一次，編號要改
 $objPHPExcel->setActiveSheetIndex(1);
@@ -129,7 +127,7 @@ $objActSheet->setCellValue('A2', '教師編碼')
     ->setCellValue('D2', '服務人次(男)')
     ->setCellValue('E2', '服務人次(女)');
 
-$objActSheet->getStyle("A2:E2")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
+$objActSheet->getStyle("A2:E2")->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
 
 $consult_stu = [];
 foreach ($consult['data_arr'] as $m => $data) {
@@ -156,8 +154,8 @@ foreach ($consult_stu as $stu_grade => $stu_grade_arr) {
 $objActSheet->getStyle("A2:E{$i}")->applyFromArray($styleArray);
 
 $objActSheet->getStyle("A1:E{$i}")->getAlignment()
-    ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER) //垂直置中
-    ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); //水平置中
+    ->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER) //垂直置中
+    ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER); //水平置中
 
 $objPHPExcel->setActiveSheetIndex(0);
 
@@ -176,7 +174,7 @@ $excel_title = (_CHARSET === 'UTF-8') ? iconv('UTF-8', 'Big5', $excel_title) : $
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header("Content-Disposition: attachment;filename={$excel_title}.xlsx");
 header('Cache-Control: max-age=0');
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+$objWriter = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel, 'Xlsx');
 $objWriter->setPreCalculateFormulas(false);
 $objWriter->save('php://output');
 exit;

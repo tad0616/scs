@@ -683,6 +683,47 @@ class Tools
         return $default;
     }
 
+    // 檢查是否已安裝並啟用 tad_base 模組（提供 PhpSpreadsheet 等 PHP 8+ 工具庫）
+    public static function has_tad_base()
+    {
+        $autoload = XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            return false;
+        }
+        if (function_exists('xoops_gethandler')) {
+            $moduleHandler = xoops_gethandler('module');
+            $tadBase       = is_object($moduleHandler) ? $moduleHandler->getByDirname('tad_base') : null;
+            if (!is_object($tadBase) || !$tadBase->getVar('isactive')) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // 載入 tad_base 的 PhpSpreadsheet 自動載入檔，若未安裝則導向並提醒
+    public static function load_phpspreadsheet($redirect_url = 'index.php')
+    {
+        if (!self::has_tad_base()) {
+            redirect_header(self::safe_referer($redirect_url), 5, '本功能需要安裝並啟用「tad_base（Tad Base 工具包）」模組，請通知管理員先行安裝。');
+        }
+        require_once XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php';
+    }
+
+    // 若未安裝 tad_base，對管理者輸出 Bootstrap 5 提醒訊息
+    public static function check_tad_base_notice($xoopsTpl = null)
+    {
+        global $xoopsUser;
+        $is_adm = !empty($_SESSION['scs_adm']) || (is_object($xoopsUser) && $xoopsUser->isAdmin());
+        $notice = '';
+        if ($is_adm && !self::has_tad_base()) {
+            $notice = '<div class="alert alert-warning" role="alert"><strong>提醒：</strong>本模組的 Excel 學籍匯入與報表匯出功能依賴 <strong>tad_base（Tad Base 工具包）</strong> 模組，目前尚未安裝或尚未啟用，請先安裝並啟用 <code>tad_base</code> 模組。</div>';
+        }
+        if (is_object($xoopsTpl) && method_exists($xoopsTpl, 'assign')) {
+            $xoopsTpl->assign('tad_base_notice', $notice);
+        }
+        return $notice;
+    }
+
     // 以 SweetAlert 確認後透過 POST 表單送出刪除請求（含 XOOPS CSRF Token）
     public static function render_delete_post_js($func_name, $action_url, $id_field, $extra_fields = [])
     {

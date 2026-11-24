@@ -33,6 +33,7 @@ require_once __DIR__ . '/header.php';
 $GLOBALS['xoopsOption']['template_main'] = 'scs_index.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 scs_register_smarty_plugins($xoopsTpl);
+Tools::check_tad_base_notice($xoopsTpl);
 if (!$xoopsUser) {
     redirect_header(XOOPS_URL, 3, '無權限');
 }

@@ -47,21 +47,19 @@ $title = "個別輔導月報表";
 /** Error reporting */
 error_reporting(E_ALL);
 
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入 PHPExcel_IOFactory 物件庫
-$objPHPExcel = new PHPExcel(); //實體化Excel
-$objPHPExcel->createSheet(); //建立新的工作表，上面那三行再來一次，編號要改
+Tools::load_phpspreadsheet('consult.php');
+$objPHPExcel = new \PhpOffice\PhpSpreadsheet\Spreadsheet(); // 實體化 Spreadsheet
 $objPHPExcel->setActiveSheetIndex(0);
-$objActSheet = $objPHPExcel->getActiveSheet(); //指定預設工作表為 $objActSheet
-$objActSheet->setTitle($title); //設定標題
+$objActSheet = $objPHPExcel->getActiveSheet(); // 指定預設工作表為 $objActSheet
+$objActSheet->setTitle($title); // 設定標題
 
-$styleArray = array(
-    'borders' => array(
-        'allborders' => array(
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
-        ),
-    ),
-);
+$styleArray = [
+    'borders' => [
+        'allBorders' => [
+            'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN,
+        ],
+    ],
+];
 
 $objActSheet->getColumnDimension('A')->setWidth(10);
 $objActSheet->getColumnDimension('B')->setWidth(10);
@@ -86,7 +84,7 @@ $objPHPExcel->setActiveSheetIndex(0)
     ->setCellValue('G2', '來談動機')
     ->setCellValue('H2', '問題類別')
     ->setCellValue('I2', '處理方式');
-$objActSheet->getStyle('A2:I2')->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
+$objActSheet->getStyle('A2:I2')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
 
 $i = 2;
 foreach ($consult['data_arr'] as $c) {
@@ -106,8 +104,8 @@ foreach ($consult['data_arr'] as $c) {
 $objActSheet->getStyle("A2:I{$i}")->applyFromArray($styleArray);
 
 $objActSheet->getStyle("A2:I{$i}")->getAlignment()
-    ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER) //垂直置中
-    ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); //水平置中
+    ->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER) //垂直置中
+    ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER); //水平置中
 
 $date = $start_txt = $end_txt = "";
 if ($start) {
@@ -124,7 +122,7 @@ $excel_title = (_CHARSET === 'UTF-8') ? iconv('UTF-8', 'Big5', $excel_title) : $
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 header("Content-Disposition: attachment;filename={$excel_title}.xlsx");
 header('Cache-Control: max-age=0');
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
+$objWriter = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel, 'Xlsx');
 $objWriter->setPreCalculateFormulas(false);
 $objWriter->save('php://output');
 exit;
