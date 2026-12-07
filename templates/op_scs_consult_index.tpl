@@ -10,37 +10,38 @@
 
     <div id="scs_consult_save_msg"></div>
 
-    <table class="table table-striped table-hover" style="background:white;">
+    <table class="table table-striped table-hover bg-white">
+        <caption class="visually-hidden">「<{$stu.stu_name}>」個別輔導紀錄列表</caption>
         <thead>
-            <tr class="info">
+            <tr class="table-info">
                 <!--會談日期-->
-                <th>
+                <th scope="col">
                     會談日期
                 </th>
                 <!--會談時間-->
-                <th>
+                <th scope="col">
                     會談時間
                 </th>
                 <!--來談動機-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_CONSULT_MOTIVATION}>
                 </th>
                 <!--問題類別-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_CONSULT_KIND}>
                 </th>
                 <!--主要原因-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_CONSULT_REASON}>
                 </th>
                 <!--處理方式-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_CONSULT_METHOD}>
                 </th>
-                <th>
+                <th scope="col">
                     輔導者
                 </th>
-                <th>
+                <th scope="col">
                     功能
                 </th>
             </tr>
@@ -95,12 +96,12 @@
                                 <{$data.consult_uid_name}>
                             <{/if}>
                         </td>
-                        <td nowrap>
+                        <td class="text-nowrap">
                         <{if 'destroy'|have_consult_power:$data.stu_id:$data.consult_id}>
-                            <a href="javascript:scs_consult_destroy_func(<{$data.consult_id}>);" class="btn btn-sm btn-danger" title="<{$smarty.const._TAD_DEL}>"><i class="fa fa-trash"></i></a>
+                            <button type="button" onclick="scs_consult_destroy_func(<{$data.consult_id}>);" class="btn btn-sm btn-danger" title="<{$smarty.const._TAD_DEL}>「<{$data.consult_cdate}>」輔導紀錄" aria-label="<{$smarty.const._TAD_DEL}>「<{$data.consult_cdate}>」輔導紀錄"><i class="fa fa-trash" aria-hidden="true"></i></button>
                         <{/if}>
                         <{if 'update'|have_consult_power:$data.stu_id:$data.consult_id}>
-                            <a href="<{$xoops_url}>/modules/scs/consult.php?op=scs_consult_edit&consult_id=<{$data.consult_id}>&stu_id=<{$data.stu_id}>" class="btn btn-sm btn-warning" title="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pencil"></i></a>
+                            <a href="<{$xoops_url}>/modules/scs/consult.php?op=scs_consult_edit&consult_id=<{$data.consult_id}>&stu_id=<{$data.stu_id}>" class="btn btn-sm btn-warning" title="<{$smarty.const._TAD_EDIT}>「<{$data.consult_cdate}>」輔導紀錄" aria-label="<{$smarty.const._TAD_EDIT}>「<{$data.consult_cdate}>」輔導紀錄"><i class="fa fa-pencil" aria-hidden="true"></i></a>
                         <{/if}>
 
                         </td>
@@ -110,13 +111,13 @@
     </table>
     <{$bar|default:''}>
 <{else}>
-    <div class="jumbotron text-center">
+    <div class="p-5 mb-4 bg-light rounded-3 text-center">
         <{if 'create'|have_consult_power:$stu_id}>
             <a href="<{$xoops_url}>/modules/scs/consult.php?op=scs_consult_create&stu_id=<{$stu_id|default:''}>" class="btn btn-primary">
-            <i class="fa fa-plus"></i> 新增輔導紀錄
+            <i class="fa fa-plus" aria-hidden="true"></i> 新增輔導紀錄
             </a>
         <{else}>
-            <h4><{$smarty.const._TAD_EMPTY}></h4>
+            <h3><{$smarty.const._TAD_EMPTY}></h3>
         <{/if}>
     </div>
 <{/if}>

@@ -110,17 +110,19 @@ switch ($op) {
     case 'scs_students_create':
         $readonly   = '';
         $edit_grade = [];
-        if ($_SESSION['stu_id']) {
+        if (!empty($_SESSION['stu_id'])) {
             $edit_able = Tools::stu_edit_able();
             if (!$edit_able) {
                 redirect_header($_SERVER['PHP_SELF'], 3, '尚未開放填寫');
             }
-            $readonly           = 'readonly';
-            $edit_grade         = [1 => 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly'];
-            $school_year        = Tools::get_school_year();
-            $year_arr           = Scs_general::get($stu_id, '', true);
-            $grade              = $year_arr[$school_year];
-            $edit_grade[$grade] = '';
+            $readonly    = 'readonly';
+            $edit_grade  = [1 => 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly', 'readonly'];
+            $school_year = Tools::get_school_year();
+            $year_arr    = (array) Scs_general::get($stu_id, '', true);
+            $grade       = $year_arr[$school_year] ?? '';
+            if ($grade !== '') {
+                $edit_grade[$grade] = '';
+            }
         }
         $xoopsTpl->assign('readonly', $readonly);
         $xoopsTpl->assign('edit_grade', $edit_grade);
@@ -138,20 +140,29 @@ switch ($op) {
         break;
 
     default:
-        if ($_SESSION['stu_id']) {
+        if (!empty($_SESSION['stu_id'])) {
             Tools::stu_edit_able();
         }
         if (!empty($stu_id)) {
             if (!empty($_SESSION['scs_adm']) or !empty($_SESSION['counselor']) or !empty($_SESSION['tutor'])) {
                 $school_year = $school_year ? $school_year : Tools::get_school_year();
-            } elseif (!empty($_SESSION['tea_class_arr'])) {
-                $school_year                               = Tools::get_school_year();
-                list($school_year, $stu_grade, $stu_class) = explode('-', $_SESSION['tea_class_arr'][$school_year]);
-
-                $_SESSION['stu_stage'] = ($stu_grade >= 7) ? '國中' : '國小';
-                $_SESSION['stages']    = ($stu_grade >= 7) ? ['七' => 7, '八' => 8, '九' => 9] : ['一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5, '六' => 6];
-                $stu_arr               = Scs_general::get($stu_id);
-                if (!in_array($stu_arr[$stu_grade]['grade_class'], (array) $_SESSION['tea_class_arr'])) {
+            } elseif (!empty($_SESSION['tea_class_arr']) && is_array($_SESSION['tea_class_arr'])) {
+                $school_year = $school_year ? $school_year : Tools::get_school_year();
+                $tea_class_str = $_SESSION['tea_class_arr'][$school_year] ?? reset($_SESSION['tea_class_arr']);
+                if (!empty($tea_class_str) && strpos((string) $tea_class_str, '-') !== false) {
+                    list($school_year, $stu_grade, $stu_class) = array_map('intval', array_pad(explode('-', (string) $tea_class_str, 3), 3, 0));
+                    $_SESSION['stu_stage'] = ($stu_grade >= 7) ? '國中' : '國小';
+                    $_SESSION['stages']    = ($stu_grade >= 7) ? ['七' => 7, '八' => 8, '九' => 9] : ['一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5, '六' => 6];
+                }
+                $stu_arr   = (array) Scs_general::get($stu_id);
+                $is_my_stu = false;
+                foreach ($stu_arr as $student) {
+                    if (isset($student['grade_class']) && in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        $is_my_stu = true;
+                        break;
+                    }
+                }
+                if (!$is_my_stu) {
                     redirect_header($_SERVER['PHP_SELF'], 3, "該學生並非您任教的學生，故無法管理。");
                 }
             }
@@ -166,9 +177,12 @@ switch ($op) {
         } else {
             if (!empty($_SESSION['scs_adm']) or !empty($_SESSION['counselor']) or !empty($_SESSION['tutor'])) {
                 $school_year = $school_year ? $school_year : Tools::get_school_year();
-            } elseif (!empty($_SESSION['tea_class_arr'])) {
-                $school_year                               = Tools::get_school_year();
-                list($school_year, $stu_grade, $stu_class) = explode('-', $_SESSION['tea_class_arr'][$school_year]);
+            } elseif (!empty($_SESSION['tea_class_arr']) && is_array($_SESSION['tea_class_arr'])) {
+                $target_year   = $school_year ? $school_year : Tools::get_school_year();
+                $tea_class_str = $_SESSION['tea_class_arr'][$target_year] ?? reset($_SESSION['tea_class_arr']);
+                if (empty($stu_grade) && empty($stu_class) && !empty($tea_class_str) && strpos((string) $tea_class_str, '-') !== false) {
+                    list($school_year, $stu_grade, $stu_class) = array_map('intval', array_pad(explode('-', (string) $tea_class_str, 3), 3, 0));
+                }
             }
             Scs_general::index($school_year, $stu_grade, $stu_class);
             Tools::menu_option($stu_id, $school_year, $stu_grade, $stu_class);

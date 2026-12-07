@@ -38,7 +38,7 @@ if (($start !== '' && !preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $start)) || 
 }
 
 if (empty($consult_uid)) {
-    redirect_header($_SERVER['HTTP_REFERER'], 3, '未指定教師');
+    redirect_header(Tools::safe_referer('consult.php'), 3, '未指定教師');
 }
 
 Tools::chk_consult_power(__FILE__, __LINE__, 'statistics', '', '', $consult_uid);

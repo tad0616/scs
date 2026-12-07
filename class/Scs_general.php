@@ -374,7 +374,7 @@ class Scs_general
         $school_year = (int) $school_year;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
-        if (empty($stu_id) or empty($school_year)) {
+        if (empty($stu_id)) {
             return;
         }
 

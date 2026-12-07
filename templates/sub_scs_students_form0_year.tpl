@@ -1,10 +1,10 @@
 <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--<{$year|default:''}>年級-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$year|default:''}>年級
         </label>
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_SCHOOL_YEAR}>
             <input type="hidden" name="scs_general[stu_grade][<{$stage|default:''}>]]" value="<{$stage|default:''}>">
         </label>
@@ -13,7 +13,7 @@
         </div>
 
         <!--班級-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_CLASS}>
         </label>
         <div class="col-md-2">
@@ -21,7 +21,7 @@
         </div>
 
         <!--座號-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_SEAT_NO}>
         </label>
         <div class="col-md-2">

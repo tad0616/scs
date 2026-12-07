@@ -4,3 +4,4 @@
 *_bak.php
 /del*.php
 *.md
+.claude/settings.local.json

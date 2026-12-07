@@ -34,7 +34,7 @@ class Tools
     public static function isStudent()
     {
         global $xoopsUser, $xoopsDB;
-        if ($xoopsUser->user_icq() == 'student') {
+        if (is_object($xoopsUser) && $xoopsUser->user_icq() == 'student') {
             $email     = $xoopsUser->email();
             $name      = $xoopsUser->name();
             $stu_grade = $xoopsUser->user_from();
@@ -53,8 +53,10 @@ class Tools
             if ($email) {
                 $sql = "select `stu_id` from `" . $xoopsDB->prefix("scs_students") . "`
                 where `stu_email`='{$email}'";
-                $result       = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-                list($stu_id) = $xoopsDB->fetchRow($result);
+                $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+                if ($row = $xoopsDB->fetchRow($result)) {
+                    list($stu_id) = $row;
+                }
             }
 
             if (empty($stu_id)) {
@@ -66,8 +68,8 @@ class Tools
                 $total  = $xoopsDB->getRowsNum($result);
                 if ($total > 1) {
                     redirect_header($_SERVER['PHP_SELF'], 3, htmlspecialchars((string) $xoopsUser->name('n'), ENT_QUOTES, _CHARSET) . " 共有 {$total} 筆同名資料，請設定學生電子郵件（OpenID用的Email）以便精確判斷。");
-                } else {
-                    list($stu_id) = $xoopsDB->fetchRow($result);
+                } elseif ($row = $xoopsDB->fetchRow($result)) {
+                    list($stu_id) = $row;
                 }
             }
 
@@ -79,11 +81,14 @@ class Tools
     public static function isTeacher($kind = '', $uid = '', $return_arr = true)
     {
         global $xoopsUser, $xoopsDB;
-        if ($xoopsUser->user_icq() == 'teacher') {
+        if (!empty($uid) || (is_object($xoopsUser) && $xoopsUser->user_icq() == 'teacher')) {
 
             $and_data_name = !empty($kind) ? "and `data_name`='" . $xoopsDB->escape((string) $kind) . "'" : '';
 
-            $uid = empty($uid) ? (int) $xoopsUser->uid() : (int) $uid;
+            $uid = empty($uid) ? (is_object($xoopsUser) ? (int) $xoopsUser->uid() : 0) : (int) $uid;
+            if (empty($uid)) {
+                return false;
+            }
             $sql = "select `col_sn`,`data_name` from `" . $xoopsDB->prefix("scs_data_center") . "`
             where `col_name`='school_year_class' and `data_value`='{$uid}' $and_data_name order by col_sn desc";
             $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -248,15 +253,21 @@ class Tools
         // 班級導師     自己班學生          自己班學生/自己的紀錄
         // 班級學生     不可                不可
 
+        $is_adm        = !empty($_SESSION['scs_adm']);
+        $is_counselor  = !empty($_SESSION['counselor']);
+        $is_tutor      = !empty($_SESSION['tutor']);
+        $tea_class_arr = is_array($_SESSION['tea_class_arr'] ?? null) ? $_SESSION['tea_class_arr'] : [];
+        $now_uid       = is_object($xoopsUser) ? (int) $xoopsUser->uid() : 0;
+
         switch ($kind) {
             // 觀看學生的輔導列表
             case 'index':
-                if ($_SESSION['counselor'] or $_SESSION['tutor']) {
+                if ($is_counselor || $is_tutor) {
                     return true;
-                } elseif ($_SESSION['tea_class_arr']) {
-                    $stu = Scs_general::get($stu_id);
+                } elseif (!empty($tea_class_arr)) {
+                    $stu = (array) Scs_general::get($stu_id);
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        if (isset($student['grade_class']) && in_array($student['grade_class'], $tea_class_arr)) {
                             return true;
                         }
                     }
@@ -265,12 +276,11 @@ class Tools
 
             // 觀看輔導員輔導紀錄列表
             case 'counselor_index':
-                if ($_SESSION['counselor']) {
+                if ($is_counselor) {
                     return true;
-                } elseif ($_SESSION['tutor']) {
+                } elseif ($is_tutor && $now_uid > 0) {
                     $consult = Scs_consult::get($consult_id);
-                    $now_uid = $xoopsUser->uid();
-                    if ($consult['consult_uid'] == $now_uid) {
+                    if (!empty($consult) && (int) $consult['consult_uid'] === $now_uid) {
                         return true;
                     }
                 }
@@ -278,22 +288,23 @@ class Tools
 
             // 觀看某學生完整紀錄pdf
             case 'show':
-                if ($_SESSION['counselor']) {
+                if ($is_counselor) {
                     return true;
-                } elseif ($_SESSION['tutor']) {
+                } elseif ($is_tutor && $now_uid > 0) {
                     $consult = Scs_consult::get($consult_id);
-                    $now_uid = $xoopsUser->uid();
-                    if ($consult['consult_uid'] == $now_uid or self::isTeacher('', $consult['consult_uid'], false)) {
+                    if (!empty($consult) && ((int) $consult['consult_uid'] === $now_uid || self::isTeacher('', $consult['consult_uid'], false))) {
                         return true;
                     }
-                } elseif ($_SESSION['tea_class_arr']) {
-                    $stu     = Scs_general::get($stu_id);
+                } elseif (!empty($tea_class_arr) && $now_uid > 0) {
+                    $stu     = (array) Scs_general::get($stu_id);
                     $consult = Scs_consult::get($consult_id);
-                    $now_uid = $xoopsUser->uid();
+                    if (empty($consult)) {
+                        break;
+                    }
 
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
-                            if ($consult['consult_uid'] == $now_uid) {
+                        if (isset($student['grade_class']) && in_array($student['grade_class'], $tea_class_arr)) {
+                            if ((int) $consult['consult_uid'] === $now_uid) {
                                 return true;
                             } else {
                                 // 若之前的發布者是舊班導，那也可以看，但無法刪或編輯
@@ -307,12 +318,12 @@ class Tools
                 break;
 
             case 'create':
-                if ($_SESSION['counselor'] or $_SESSION['tutor']) {
+                if ($is_counselor || $is_tutor) {
                     return true;
-                } elseif ($_SESSION['tea_class_arr']) {
-                    $stu = Scs_general::get($stu_id);
+                } elseif (!empty($tea_class_arr)) {
+                    $stu = (array) Scs_general::get($stu_id);
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        if (isset($student['grade_class']) && in_array($student['grade_class'], $tea_class_arr)) {
                             return true;
                         }
                     }
@@ -320,24 +331,22 @@ class Tools
                 break;
 
             case 'update':
-                if ($_SESSION['counselor']) {
+                if ($is_counselor) {
                     return true;
-                } elseif ($_SESSION['tutor']) {
+                } elseif ($is_tutor && $now_uid > 0) {
                     $consult = Scs_consult::get($consult_id);
-                    $now_uid = $xoopsUser->uid();
-                    if ($consult['consult_uid'] == $now_uid) {
+                    if (!empty($consult) && (int) $consult['consult_uid'] === $now_uid) {
                         return true;
                     }
-                } elseif ($_SESSION['tea_class_arr']) {
+                } elseif (!empty($tea_class_arr) && $now_uid > 0) {
                     $stu     = (array) Scs_general::get($stu_id);
                     $consult = Scs_consult::get($consult_id);
-                    $now_uid = $xoopsUser->uid();
                     // 導師只能修改自己寫的紀錄，避免讀取或竄改輔導教師的紀錄
-                    if (empty($consult) || (int) $consult['consult_uid'] !== (int) $now_uid) {
+                    if (empty($consult) || (int) $consult['consult_uid'] !== $now_uid) {
                         break;
                     }
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        if (isset($student['grade_class']) && in_array($student['grade_class'], $tea_class_arr)) {
                             return true;
                         }
                     }
@@ -346,11 +355,10 @@ class Tools
 
             // 觀看統計或報表界面
             case 'statistics':
-                if ($_SESSION['counselor']) {
+                if ($is_counselor) {
                     return true;
-                } elseif ($_SESSION['tutor']) {
-                    $now_uid = $xoopsUser->uid();
-                    if ($consult_uid == $now_uid) {
+                } elseif ($is_tutor && $now_uid > 0) {
+                    if ((int) $consult_uid === $now_uid) {
                         return true;
                     }
                 }
@@ -358,12 +366,12 @@ class Tools
 
             // 下載某學生完整紀錄pdf
             case 'download':
-                if ($_SESSION['counselor'] or $_SESSION['tutor']) {
+                if ($is_counselor || $is_tutor) {
                     return true;
-                } elseif ($_SESSION['tea_class_arr']) {
-                    $stu = Scs_general::get($stu_id);
+                } elseif (!empty($tea_class_arr)) {
+                    $stu = (array) Scs_general::get($stu_id);
                     foreach ($stu as $student) {
-                        if (in_array($student['grade_class'], $_SESSION['tea_class_arr'])) {
+                        if (isset($student['grade_class']) && in_array($student['grade_class'], $tea_class_arr)) {
                             return true;
                         }
                     }
@@ -371,7 +379,7 @@ class Tools
                 break;
 
             case 'destroy':
-                if ($_SESSION['scs_adm'] or $_SESSION['counselor']) {
+                if ($is_adm || $is_counselor) {
                     return true;
                 }
                 break;
@@ -433,9 +441,17 @@ class Tools
         $def_stu_class   = (int) $def_stu_class;
         $xoopsTpl->assign('stu_id', $stu_id);
 
+        $school_year = $def_school_year ? $def_school_year : self::get_school_year();
+        $xoopsTpl->assign('school_year', $school_year);
+
         $and_stu_id = '';
         if ($stu_id) {
             $and_stu_id = "and `stu_id` = '{$stu_id}'";
+        }
+
+        $and_school_year = '';
+        if (!$stu_id && $school_year) {
+            $and_school_year = "and `school_year` = '{$school_year}'";
         }
 
         $and_stu_grade = '';
@@ -451,7 +467,7 @@ class Tools
         }
 
         $sql = "select * from `" . $xoopsDB->prefix("scs_general") . "`
-        where 1 {$and_stu_id} {$and_stu_grade} {$and_stu_class} order by `stu_grade`, `stu_class`, `stu_class`, `stu_seat_no`";
+        where 1 {$and_stu_id} {$and_school_year} {$and_stu_grade} {$and_stu_class} order by `stu_grade`, `stu_class`, `stu_seat_no`";
 
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $arr    = $school_year_to_grade    = [];
@@ -459,16 +475,13 @@ class Tools
             $g                            = $data['stu_grade'];
             $y                            = $data['school_year'];
             $arr[$g]                      = $data;
-            $arr[$g]['favorite_subject']  = explode(';', $data['favorite_subject']);
-            $arr[$g]['difficult_subject'] = explode(';', $data['difficult_subject']);
-            $arr[$g]['expertise']         = explode(';', $data['expertise']);
-            $arr[$g]['interest']          = explode(';', $data['interest']);
+            $arr[$g]['favorite_subject']  = explode(';', (string) $data['favorite_subject']);
+            $arr[$g]['difficult_subject'] = explode(';', (string) $data['difficult_subject']);
+            $arr[$g]['expertise']         = explode(';', (string) $data['expertise']);
+            $arr[$g]['interest']          = explode(';', (string) $data['interest']);
             $arr[$g]['grade_class']       = "{$y}-{$g}-{$data['stu_class']}";
             $school_year_to_grade[$y]     = $g;
         }
-
-        $school_year = $def_school_year ? $def_school_year : self::get_school_year();
-        $xoopsTpl->assign('school_year', $school_year);
 
         $school_year_arr = self::get_general_data_arr('scs_general', 'school_year');
         $xoopsTpl->assign('school_year_arr', $school_year_arr);
@@ -501,32 +514,34 @@ class Tools
 
         if ($stu_id) {
             $sql = "select stu_seat_no,school_year,stu_grade,stu_class from `" . $xoopsDB->prefix("scs_general") . "`
-            where stu_id ='{$stu_id}'";
-            $result                                                  = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-            list($stu_seat_no, $school_year, $stu_grade, $stu_class) = $xoopsDB->fetchRow($result);
-            $stu_seat_no = (int) $stu_seat_no;
-            $school_year = (int) $school_year;
-            $stu_grade   = (int) $stu_grade;
-            $stu_class   = (int) $stu_class;
-            $xoopsTpl->assign('stu_seat_no', $stu_seat_no);
-
-            // 下一筆
-            $sql = "select a.stu_id,a.stu_seat_no,b.stu_name from `" . $xoopsDB->prefix("scs_general") . "` as a
-            join `" . $xoopsDB->prefix("scs_students") . "` as b on a.stu_id=b.stu_id
-            where a.stu_seat_no > {$stu_seat_no} and a.school_year='{$school_year}' and a.stu_grade='{$stu_grade}' and a.stu_class='{$stu_class}'
-            order by a.`stu_seat_no`  LIMIT 0,1";
+            where stu_id ='{$stu_id}' order by school_year desc limit 1";
             $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-            $next   = $xoopsDB->fetchArray($result);
-            $xoopsTpl->assign('next', self::html_escape($next));
+            if ($row = $xoopsDB->fetchRow($result)) {
+                list($stu_seat_no, $school_year, $stu_grade, $stu_class) = $row;
+                $stu_seat_no = (int) $stu_seat_no;
+                $school_year = (int) $school_year;
+                $stu_grade   = (int) $stu_grade;
+                $stu_class   = (int) $stu_class;
+                $xoopsTpl->assign('stu_seat_no', $stu_seat_no);
 
-            // 上一筆
-            $sql = "select a.stu_id,a.stu_seat_no,b.stu_name from `" . $xoopsDB->prefix("scs_general") . "` as a
-            join `" . $xoopsDB->prefix("scs_students") . "` as b on a.stu_id=b.stu_id
-            where a.stu_seat_no < {$stu_seat_no} and a.school_year='{$school_year}' and a.stu_grade='{$stu_grade}' and a.stu_class='{$stu_class}'
-            order by a.`stu_seat_no` DESC LIMIT 0,1";
-            $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-            $previous = $xoopsDB->fetchArray($result);
-            $xoopsTpl->assign('previous', self::html_escape($previous));
+                // 下一筆
+                $sql = "select a.stu_id,a.stu_seat_no,b.stu_name from `" . $xoopsDB->prefix("scs_general") . "` as a
+                join `" . $xoopsDB->prefix("scs_students") . "` as b on a.stu_id=b.stu_id
+                where a.stu_seat_no > {$stu_seat_no} and a.school_year='{$school_year}' and a.stu_grade='{$stu_grade}' and a.stu_class='{$stu_class}'
+                order by a.`stu_seat_no`  LIMIT 0,1";
+                $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+                $next   = $xoopsDB->fetchArray($result);
+                $xoopsTpl->assign('next', self::html_escape($next ?: []));
+
+                // 上一筆
+                $sql = "select a.stu_id,a.stu_seat_no,b.stu_name from `" . $xoopsDB->prefix("scs_general") . "` as a
+                join `" . $xoopsDB->prefix("scs_students") . "` as b on a.stu_id=b.stu_id
+                where a.stu_seat_no < {$stu_seat_no} and a.school_year='{$school_year}' and a.stu_grade='{$stu_grade}' and a.stu_class='{$stu_class}'
+                order by a.`stu_seat_no` DESC LIMIT 0,1";
+                $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+                $previous = $xoopsDB->fetchArray($result);
+                $xoopsTpl->assign('previous', self::html_escape($previous ?: []));
+            }
         }
     }
 

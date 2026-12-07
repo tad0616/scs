@@ -248,7 +248,7 @@ class Scs_parents
         $stu_id = (int) $stu_id;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
-        if (empty($stu_id) or empty($parent_kind)) {
+        if (empty($stu_id)) {
             return;
         }
         $parent_kind = $xoopsDB->escape((string) $parent_kind);

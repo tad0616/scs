@@ -3,16 +3,14 @@
     <{foreach from=$form2_other_arr key=other_title item=other name=form2_other_arr}>
         <{assign var="var_name" value=$other.var_name}>
         <{assign var="type" value=$other.type}>
-        <div class="form-group row mb-3 custom-gutter">
+        <div class="row mb-3 custom-gutter">
             <label class="col-md-2 col-form-label">
             <{$other_title|default:''}>
             </label>
             <div class="col-md-10">
                 <div class="input-group">
                     <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-                        <div class="input-group-prepend input-group-addon">
-                            <span class="input-group-text"><{$year|default:''}>年級</span>
-                        </div>
+                        <span class="input-group-text"><{$year|default:''}>年級</span>
                         <{if $type=="select"}>
                             <{if $edit_grade.$stage==''}>
                                 <select name="scs_general[<{$var_name|default:''}>][<{$stage|default:''}>]" id="<{$var_name|default:''}><{$stage|default:''}>" class="form-control " size=1>

@@ -594,9 +594,4 @@ switch ($op) {
 $xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
 $xoopsTpl->assign('now_op', $op);
 $xoTheme->addStylesheet('/modules/tadtools/css/font-awesome/css/font-awesome.css');
-if (($_SESSION['bootstrap'] ?? 5) == 3) {
-    $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm3.css');
-} else {
-    $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm4.css');
-}
 require_once __DIR__ . '/footer.php';

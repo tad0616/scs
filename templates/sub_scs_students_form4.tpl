@@ -1,13 +1,13 @@
 <h4>自傳</h4>
 <div class="alert alert-success">
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             家中最理解我的人是：
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_autobiography][understand]" id="understand" class="form-control " value="<{$student.stu_autobiography.understand}>" placeholder="">
         </div>
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             因為
         </label>
         <div class="col-md-6">
@@ -15,8 +15,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             家中指導我做功課的人是：
         </label>
         <div class="col-md-2">
@@ -24,14 +24,14 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我在家中最怕的人是：
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_autobiography][afraid]" id="afraid" class="form-control " value="<{$student.stu_autobiography.afraid}>" placeholder="">
         </div>
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             因為
         </label>
         <div class="col-md-6">
@@ -39,8 +39,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我覺得我家的優點是：
         </label>
         <div class="col-md-9">
@@ -48,8 +48,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我覺得我家的缺點是：
         </label>
         <div class="col-md-9">
@@ -57,14 +57,14 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我最要好的朋友是：
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_autobiography][friend]" id="friend" class="form-control " value="<{$student.stu_autobiography.friend}>" placeholder="">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             他是怎樣的人？
         </label>
         <div class="col-md-5">
@@ -72,14 +72,14 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我最喜歡的國小老師是：
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_autobiography][teacher]" id="teacher" class="form-control " value="<{$student.stu_autobiography.teacher}>" placeholder="">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             他是怎樣的人？
         </label>
         <div class="col-md-5">
@@ -87,8 +87,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             小學老師或同學常說我是：
         </label>
         <div class="col-md-9">
@@ -96,8 +96,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             小學時我曾在班上擔任過的職務有：
         </label>
         <div class="col-md-9">
@@ -105,8 +105,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我在小學得過的獎有：
         </label>
         <div class="col-md-9">
@@ -114,14 +114,14 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我國小畢業時的智育成績是：
         </label>
         <div class="col-md-3">
             <input type="text" name="scs_students[stu_autobiography][iq]" id="iq" class="form-control " value="<{$student.stu_autobiography.iq}>" placeholder="">
         </div>
-        <label class="col-md-3 col-form-label text-md-right control-label">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我國小畢業時的德育成績是：
         </label>
         <div class="col-md-3">
@@ -129,8 +129,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我覺得自己的過去最滿意的是：
         </label>
         <div class="col-md-9">
@@ -138,8 +138,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我覺得自己的過去最失敗的是：
         </label>
         <div class="col-md-9">
@@ -147,14 +147,14 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我最喜歡做的事是：
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_autobiography][like]" id="like" class="form-control " value="<{$student.stu_autobiography.like}>" placeholder="">
         </div>
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             因為
         </label>
         <div class="col-md-6">
@@ -163,14 +163,14 @@
     </div>
 
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我最不喜歡做的事是：
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_autobiography][dislike]" id="dislike" class="form-control " value="<{$student.stu_autobiography.dislike}>" placeholder="">
         </div>
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             因為
         </label>
         <div class="col-md-6">
@@ -178,8 +178,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我排遣休閒時間的方法是：
         </label>
         <div class="col-md-9">
@@ -187,8 +187,8 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-3 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-3 col-form-label text-md-end control-label">
             我最難忘的一件事是：
         </label>
         <div class="col-md-9">

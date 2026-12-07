@@ -70,12 +70,11 @@ class Scs_consult
             $all['stu_grade']          = (int) $all['stu_grade'];
             $all['stu_class']          = (int) $all['stu_class'];
             $all['stu_seat_no']        = (int) $all['stu_seat_no'];
-            $all['consult_date']       = $myts->htmlSpecialChars($all['consult_date']);
-            list($y, $m, $d)           = explode('-', $all['consult_date']);
-            $cy                        = $y - 1911;
-            $all['consult_cdate']      = "{$cy}.{$m}.{$d}";
-            $all['consult_start']      = substr($myts->htmlSpecialChars($all['consult_start']), 0, 5);
-            $all['consult_end']        = substr($myts->htmlSpecialChars($all['consult_end']), 0, 5);
+            $all['consult_date']       = $myts->htmlSpecialChars((string) $all['consult_date']);
+            $date_parts                = explode('-', $all['consult_date']);
+            $all['consult_cdate']      = (count($date_parts) >= 3 && is_numeric($date_parts[0])) ? ((int) $date_parts[0] - 1911) . ".{$date_parts[1]}.{$date_parts[2]}" : $all['consult_date'];
+            $all['consult_start']      = substr($myts->htmlSpecialChars((string) $all['consult_start']), 0, 5);
+            $all['consult_end']        = substr($myts->htmlSpecialChars((string) $all['consult_end']), 0, 5);
             $all['consult_motivation'] = $myts->htmlSpecialChars($all['consult_motivation']);
             $all['consult_kind']       = $myts->htmlSpecialChars($all['consult_kind']);
             $all['consult_reason']     = $myts->htmlSpecialChars($all['consult_reason']);
@@ -249,12 +248,11 @@ class Scs_consult
         $all['stu_grade']          = (int) $all['stu_grade'];
         $all['stu_class']          = (int) $all['stu_class'];
         $all['stu_seat_no']        = (int) $all['stu_seat_no'];
-        $all['consult_date']       = $myts->htmlSpecialChars($all['consult_date']);
-        list($y, $m, $d)           = explode('-', $all['consult_date']);
-        $cy                        = $y - 1911;
-        $all['consult_cdate']      = "{$cy}.{$m}.{$d}";
-        $all['consult_start']      = $myts->htmlSpecialChars($all['consult_start']);
-        $all['consult_end']        = $myts->htmlSpecialChars($all['consult_end']);
+        $all['consult_date']       = $myts->htmlSpecialChars((string) $all['consult_date']);
+        $date_parts                = explode('-', $all['consult_date']);
+        $all['consult_cdate']      = (count($date_parts) >= 3 && is_numeric($date_parts[0])) ? ((int) $date_parts[0] - 1911) . ".{$date_parts[1]}.{$date_parts[2]}" : $all['consult_date'];
+        $all['consult_start']      = $myts->htmlSpecialChars((string) $all['consult_start']);
+        $all['consult_end']        = $myts->htmlSpecialChars((string) $all['consult_end']);
         $all['consult_motivation'] = $myts->htmlSpecialChars($all['consult_motivation']);
         $all['consult_kind']       = $myts->htmlSpecialChars($all['consult_kind']);
         $all['consult_reason']     = $myts->htmlSpecialChars($all['consult_reason']);
@@ -352,7 +350,7 @@ class Scs_consult
         $consult_id = (int) $consult_id;
         Tools::chk_consult_power(__FILE__, __LINE__, 'destroy', $stu_id, $consult_id);
 
-        if (empty($consult_id) or empty($stu_id)) {
+        if (empty($stu_id)) {
             return;
         }
 
@@ -405,15 +403,14 @@ class Scs_consult
         $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data_arr = [];
         while ($data = $xoopsDB->fetchArray($result)) {
-            list($y, $m, $d)       = explode('-', $data['consult_date']);
-            $cy                    = $y - 1911;
-            $data['consult_cdate'] = "{$cy}.{$m}.{$d}";
+            $date_parts            = explode('-', (string) $data['consult_date']);
+            $data['consult_cdate'] = (count($date_parts) >= 3 && is_numeric($date_parts[0])) ? ((int) $date_parts[0] - 1911) . ".{$date_parts[1]}.{$date_parts[2]}" : (string) $data['consult_date'];
             $data['consult_name']  = \XoopsUser::getUnameFromId($data['consult_uid'], 1);
             if (empty($data['consult_name'])) {
                 $data['consult_name'] = \XoopsUser::getUnameFromId($data['consult_uid'], 0);
             }
-            $data['consult_start'] = substr($data['consult_start'], 0, -3);
-            $data['consult_end']   = substr($data['consult_end'], 0, -3);
+            $data['consult_start'] = substr((string) $data['consult_start'], 0, -3);
+            $data['consult_end']   = substr((string) $data['consult_end'], 0, -3);
             $consult_id            = $data['consult_id'];
             $data_arr[$consult_id] = $data;
         }
@@ -496,13 +493,13 @@ class Scs_consult
         $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data_arr = [];
         while ($consult = $xoopsDB->fetchArray($result)) {
-            list($y, $m, $d)          = explode('-', $consult['consult_date']);
-            $cy                       = $y - 1911;
-            $consult['consult_cdate'] = "{$cy}.{$m}.{$d}";
+            $date_parts               = explode('-', (string) $consult['consult_date']);
+            $m                        = $date_parts[1] ?? '';
+            $consult['consult_cdate'] = (count($date_parts) >= 3 && is_numeric($date_parts[0])) ? ((int) $date_parts[0] - 1911) . ".{$date_parts[1]}.{$date_parts[2]}" : (string) $consult['consult_date'];
             $consult['month']         = $m;
-            $consult['consult_start'] = substr($consult['consult_start'], 0, -3);
-            $consult['consult_end']   = substr($consult['consult_end'], 0, -3);
-            $consult['consult_week']  = date('w', strtotime($consult['consult_date']));
+            $consult['consult_start'] = substr((string) $consult['consult_start'], 0, -3);
+            $consult['consult_end']   = substr((string) $consult['consult_end'], 0, -3);
+            $consult['consult_week']  = date('w', strtotime((string) $consult['consult_date']));
             $data_arr[]               = $consult;
         }
 
@@ -558,13 +555,13 @@ class Scs_consult
         $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data_arr = $times = [];
         while ($consult = $xoopsDB->fetchArray($result)) {
-            list($y, $m, $d)          = explode('-', $consult['consult_date']);
-            $cy                       = $y - 1911;
-            $consult['consult_cdate'] = "{$cy}.{$m}.{$d}";
+            $date_parts               = explode('-', (string) $consult['consult_date']);
+            $m                        = $date_parts[1] ?? '';
+            $consult['consult_cdate'] = (count($date_parts) >= 3 && is_numeric($date_parts[0])) ? ((int) $date_parts[0] - 1911) . ".{$date_parts[1]}.{$date_parts[2]}" : (string) $consult['consult_date'];
             $consult['month']         = $m;
-            $consult['consult_start'] = substr($consult['consult_start'], 0, -3);
-            $consult['consult_end']   = substr($consult['consult_end'], 0, -3);
-            $consult['consult_week']  = date('w', strtotime($consult['consult_date']));
+            $consult['consult_start'] = substr((string) $consult['consult_start'], 0, -3);
+            $consult['consult_end']   = substr((string) $consult['consult_end'], 0, -3);
+            $consult['consult_week']  = date('w', strtotime((string) $consult['consult_date']));
             $stu_id                   = $consult['stu_id'];
 
             $data_arr[$m][$stu_id][] = $consult;

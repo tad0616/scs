@@ -73,17 +73,17 @@
 
     <div class="bar">
         <{if $smarty.session.stu_id and 'update'|have_scs_power:$smarty.session.stu_id}>
-            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit&stu_id=<{$smarty.session.stu_id}>" class="btn btn-warning"><i class="fa fa-pencil"></i> <{$smarty.const._TAD_EDIT}></a>
+            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit&stu_id=<{$smarty.session.stu_id}>" class="btn btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
         <{elseif 'update'|have_scs_power:$stu_id}>
-            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit&stu_id=<{$stu_id|default:''}>" class="btn btn-warning"><i class="fa fa-pencil"></i> <{$smarty.const._TAD_EDIT}></a>
+            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit&stu_id=<{$stu_id|default:''}>" class="btn btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
         <{/if}>
         <{if 'destroy'|have_scs_power:$stu_id}>
-            <a href="javascript:scs_students_destroy_func(<{$stu_id|default:''}>);" class="btn btn-danger"><i class="fa fa-trash"></i> <{$smarty.const._TAD_DEL}></a>
+            <button type="button" onclick="scs_students_destroy_func(<{$stu_id|default:''}>);" class="btn btn-danger"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></button>
         <{/if}>
         <{if 'create'|have_scs_power}>
-            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_create" class="btn btn-primary"><i class="fa fa-plus"></i> <{$smarty.const._TAD_ADD}></a>
+            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_create" class="btn btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._TAD_ADD}></a>
         <{/if}>
-        <a href="<{$xoops_url}>/modules/scs/" class="btn btn-success"><i class="fa fa-undo"></i> 回列表</a>
+        <a href="<{$xoops_url}>/modules/scs/" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回列表</a>
     </div>
 
 <{else}>

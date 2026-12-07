@@ -20,7 +20,7 @@
 
 <script type="text/javascript">
     $(document).ready(function(){
-        document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(function(el) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
             if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
                 new bootstrap.Tooltip(el);
             } else if (typeof jQuery !== 'undefined' && typeof jQuery.fn.tooltip === 'function') {

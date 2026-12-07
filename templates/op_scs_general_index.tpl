@@ -14,48 +14,49 @@
         <{include file="$xoops_rootpath/modules/scs/templates/sub_year_grade_class_menu.tpl"}>
     </div>
 
-    <table class="table table-striped table-hover table-sm table-condensed table-bordered" style="background:white;">
+    <table class="table table-striped table-hover table-sm table-bordered bg-white">
+        <caption class="visually-hidden"><{$school_year|default:''}>學年度學生綜合資料列表</caption>
         <thead>
-            <tr class="info">
+            <tr class="table-info">
 
                 <!--班級-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_STU_CLASS}>
                 </th>
                 <!--座號-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_STU_SEAT_NO}>
                 </th>
                 <!--姓名-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_STU_NAME}>
                 </th>
                 <!--學號-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_STU_NO}>
                 </th>
                 <!--性別-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_STU_SEX}>
                 </th>
                 <!--生日-->
-                <th>
+                <th scope="col">
                     <{$smarty.const._MD_SCS_STU_BIRTHDAY}>
                 </th>
                 <!--緊急聯絡人姓名-->
-                <th>
+                <th scope="col">
                     緊急聯絡人
                 </th>
 
                 <!--緊急聯絡人電話-->
-                <th>
+                <th scope="col">
                     聯絡人電話
                 </th>
                 <!--填寫日期-->
-                <th>
+                <th scope="col">
                     填寫日期
                 </th>
-                <th>功能</th>
+                <th scope="col">功能</th>
             </tr>
         </thead>
 
@@ -108,12 +109,12 @@
                         <{$data.fill_date}>
                     </td>
 
-                    <td nowrap>
+                    <td class="text-nowrap">
                         <{if 'index'|have_consult_power:$data.stu_id:$data.school_year:$data.stu_grade:$data.stu_class}>
-                            <a href="<{$xoops_url}>/modules/scs/consult.php?op=scs_consult_index&stu_id=<{$data.stu_id}>" class="btn btn-sm btn-primary" title="<{$data.stu_name}>的個別輔導" data-toggle="tooltip"><i class="fa fa-heart" aria-hidden="true"></i></a>
+                            <a href="<{$xoops_url}>/modules/scs/consult.php?op=scs_consult_index&stu_id=<{$data.stu_id}>" class="btn btn-sm btn-primary" title="<{$data.stu_name}>的個別輔導" aria-label="<{$data.stu_name}>的個別輔導" data-bs-toggle="tooltip"><i class="fa fa-heart" aria-hidden="true"></i></a>
                         <{/if}>
                         <{if 'update'|have_scs_power:$data.stu_id:$data.school_year}>
-                            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit&school_year=<{$data.school_year}>&stu_id=<{$data.stu_id}>" class="btn btn-sm btn-warning" title="編輯「<{$data.stu_name}>」綜合資料紀錄表" data-toggle="tooltip"><i class="fa fa-pencil"></i></a>
+                            <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit&school_year=<{$data.school_year}>&stu_id=<{$data.stu_id}>" class="btn btn-sm btn-warning" title="編輯「<{$data.stu_name}>」綜合資料紀錄表" aria-label="編輯「<{$data.stu_name}>」綜合資料紀錄表" data-bs-toggle="tooltip"><i class="fa fa-pencil" aria-hidden="true"></i></a>
                         <{/if}>
                     </td>
                 </tr>
@@ -124,21 +125,21 @@
 
 
     <{if 'create'|have_scs_power}>
-        <div class="text-right">
+        <div class="text-end">
             <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit" class="btn btn-info">
-            <i class="fa fa-plus"></i><{$smarty.const._TAD_ADD}>
+            <i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._TAD_ADD}>
             </a>
         </div>
     <{/if}>
 
     <{$bar|default:''}>
 <{else}>
-    <h2  class="scs"><{$school_year|default:''}>學年度無任何資料</h2>
-    <div class="jumbotron text-center">
+    <h2 class="scs"><{$school_year|default:''}>學年度無任何資料</h2>
+    <div class="p-5 mb-4 bg-light rounded-3 text-center">
         請先至臺南市學籍系統匯出所有學生資料，並於<a href="admin/main.php">後台進行匯入</a>。
         <{if 'create'|have_scs_power}>
             <a href="<{$xoops_url}>/modules/scs/index.php?op=scs_students_edit" class="btn btn-info">
-            <i class="fa fa-plus"></i> 手動新增
+            <i class="fa fa-plus" aria-hidden="true"></i> 手動新增
             </a>
         <{/if}>
     </div>

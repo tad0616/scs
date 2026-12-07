@@ -10,7 +10,7 @@
                 ，<{$setup.stu_stop_sign.0|default:''|escape}> 停止填寫
             <{/if}>
         </div>
-        <div class="col-md-3 text-right">
+        <div class="col-md-3 text-end">
             <{if $edit_able|default:false}>
                 <{if $now_op=="scs_students_create"}>
                     <a href="<{$xoops_url}>/modules/scs/index.php" class="btn btn-sm btn-info">回上頁</a>
@@ -21,10 +21,10 @@
         </div>
     </div>
 <{else}>
-    <form action="index.php" class="form-inline">
+    <form action="index.php">
         <div class="row">
             <div class="col-lg-9 ">
-                <select name="school_year" id="school_year" class="form-control d-inline-block" style="width: auto;">
+                <select name="school_year" id="school_year" class="form-select d-inline-block" style="width: auto;" aria-label="選擇學年度">
                     <option value="">選年度</option>
                     <{if $school_year_arr|default:false}>
                         <{foreach from=$school_year_arr item=year}>
@@ -35,7 +35,7 @@
                     <{/if}>
                 </select>
 
-                <select name="stu_grade" id="stu_grade" class="form-control d-inline-block" style="width: auto; <{if !$stu_grade_arr}>display:none;<{/if}>">
+                <select name="stu_grade" id="stu_grade" class="form-select d-inline-block" style="width: auto; <{if !$stu_grade_arr}>display:none;<{/if}>" aria-label="選擇年級">
                     <{if $stu_grade_arr|default:false}>
                         <option value="">選年級</option>
                         <{foreach from=$stu_grade_arr item=grade}>
@@ -44,7 +44,7 @@
                     <{/if}>
                 </select>
 
-                <select name="stu_class" id="stu_class" class="form-control d-inline-block" style="width: auto; <{if !$stu_class_arr}>display:none;<{/if}>">
+                <select name="stu_class" id="stu_class" class="form-select d-inline-block" style="width: auto; <{if !$stu_class_arr}>display:none;<{/if}>" aria-label="選擇班級">
                     <{if $stu_class_arr|default:false}>
                         <option value="">選班級</option>
                         <{foreach from=$stu_class_arr item=class}>
@@ -56,7 +56,7 @@
                 <{if $stu_id|default:false}>
                     <{include file="$xoops_rootpath/modules/scs/templates/sub_previous.tpl"}>
                 <{/if}>
-                <select name="stu_id" id="stu_id" class="form-control d-inline-block" style="width: auto; <{if !$stu_arr}>display:none;<{/if}>">
+                <select name="stu_id" id="stu_id" class="form-select d-inline-block" style="width: auto; <{if !$stu_arr}>display:none;<{/if}>" aria-label="選擇學生">
                     <{if $stu_arr|default:false}>
                         <option value="">選學生</option>
                         <{foreach from=$stu_arr item=stu}>
@@ -114,7 +114,7 @@
                     <{/if}>
                 <{/if}>
             </div>
-            <div class="col-lg-3 col-lg-auto text-right text-end">
+            <div class="col-lg-3 col-lg-auto text-end">
                 <{$school_year}>年身份：
                 <{if $smarty.session.stu_id|default:false}>
                     學生
@@ -162,11 +162,9 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
-        document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').forEach(function(el) {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
             if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
                 new bootstrap.Tooltip(el);
-            } else if (typeof jQuery !== 'undefined' && typeof jQuery.fn.tooltip === 'function') {
-                jQuery(el).tooltip();
             }
         });
     });

@@ -127,17 +127,17 @@ class Scs_guardian
 
         $myts = \MyTextSanitizer::getInstance();
 
-        $all = self::get($stu_id);
+        $all = (array) self::get($stu_id);
 
         //以下會產生這些變數： $guardian_name, $guardian_sex, $guardian_title, $guardian_tel, $guardian_addr
         $arr = [];
         foreach ($all as $k => $v) {
             if (is_array($v)) {
                 foreach ($v as $kk => $vv) {
-                    $arr[$k][$kk] = empty($vv) ? '　' : $myts->htmlSpecialChars($vv);
+                    $arr[$k][$kk] = empty($vv) ? '　' : $myts->htmlSpecialChars((string) $vv);
                 }
             } else {
-                $arr[$k] = empty($v) ? '　' : $myts->htmlSpecialChars($v);
+                $arr[$k] = empty($v) ? '　' : $myts->htmlSpecialChars((string) $v);
             }
         }
         $xoopsTpl->assign('guardian', $arr);
@@ -224,14 +224,14 @@ class Scs_guardian
         $stu_id = (int) $stu_id;
 
         if (empty($stu_id)) {
-            return;
+            return [];
         }
 
         $sql = "select * from `" . $xoopsDB->prefix("scs_guardian") . "`
         where `stu_id` = '{$stu_id}'";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data   = $xoopsDB->fetchArray($result);
-        return $data;
+        return is_array($data) ? $data : [];
     }
 
     //取得scs_guardian所有資料陣列

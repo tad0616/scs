@@ -11,14 +11,14 @@
 
 <h4>如未能升學希望參加職業訓練種類及地區</h4>
 <div class="alert alert-info">
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-2 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             職訓種類：
         </label>
         <div class="col-md-4">
             <input type="text" name="scs_students[post_graduation_plan][training_kind]" id="training_kind" class="form-control " value="<{$student.post_graduation_plan.training_kind}>" placeholder="職訓種類">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             受訓地區：
         </label>
         <div class="col-md-4">
@@ -29,14 +29,14 @@
 
 <h4>將來職業意願</h4>
 <div class="alert alert-info">
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-2 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             職業種類：
         </label>
         <div class="col-md-4">
             <input type="text" name="scs_students[post_graduation_plan][job_kind]" id="job_kind" class="form-control " value="<{$student.post_graduation_plan.job_kind}>" placeholder="職業種類">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             就業地區：
         </label>
         <div class="col-md-4">

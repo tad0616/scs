@@ -1,9 +1,9 @@
 <!-- 一、本人概況 -->
 <h4>1.身份證統一編號</h4>
 <div class="alert alert-success">
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--身份證號-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_PID}>
         </label>
         <div class="col-md-2">
@@ -11,7 +11,7 @@
         </div>
 
         <!--身份註記-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_IDENTITY}>
         </label>
         <div class="col-md-2">
@@ -23,7 +23,7 @@
             </datalist>
         </div>
         <!--僑居地-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_RESIDENCE}>
         </label>
         <div class="col-md-2">
@@ -35,9 +35,9 @@
 
 <h4>2.出生</h4>
 <div class="alert alert-info">
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--出生地-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_BIRTH_PLACE}>
         </label>
         <div class="col-md-4">
@@ -49,7 +49,7 @@
             </datalist>
         </div>
         <!--生日 date-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_BIRTHDAY}>
         </label>
         <div class="col-md-4">
@@ -60,9 +60,9 @@
 
 <h4>3.血型</h4>
 <div class="alert alert-success">
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--血型-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_BLOOD}>
         </label>
         <div class="col-md-4">
@@ -75,7 +75,7 @@
         </div>
 
         <!--宗教-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_RELIGION}>
         </label>
         <div class="col-md-4">
@@ -92,9 +92,9 @@
 <h4>4.通訊處</h4>
 <div class="alert alert-info">
     <{if $readonly|default:false}>
-        <div class="form-group row mb-3 custom-gutter">
+        <div class="row mb-3 custom-gutter">
             <!--戶籍地址-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 永久
             </label>
             <div class="col-md-11">
@@ -105,9 +105,9 @@
             </div>
         </div>
     <{else}>
-        <div class="form-group row mb-3 custom-gutter" id="twzipcode1">
+        <div class="row mb-3 custom-gutter" id="twzipcode1">
             <!--戶籍地址-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 永久
             </label>
             <div data-role="zipcode"
@@ -134,9 +134,9 @@
         </div>
     <{/if}>
     <{if $readonly|default:false}>
-        <div class="form-group row mb-3 custom-gutter">
+        <div class="row mb-3 custom-gutter">
             <!--通訊地址-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 現在
             </label>
             <div class="col-md-11">
@@ -147,9 +147,9 @@
             </div>
         </div>
     <{else}>
-        <div class="form-group row mb-3 custom-gutter" id="twzipcode2">
+        <div class="row mb-3 custom-gutter" id="twzipcode2">
             <!--通訊地址-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 現在
             </label>
             <div data-role="zipcode"
@@ -176,16 +176,16 @@
         </div>
     <{/if}>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--電話1-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_TEL1}>
         </label>
         <div class="col-md-5">
             <input type="text" name="scs_students[stu_tel1]" id="stu_tel1" class="form-control " value="<{$student.stu_tel1}>" placeholder="<{$smarty.const._MD_SCS_STU_TEL1}>">
         </div>
         <!--電話2-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_STU_TEL2}>
         </label>
         <div class="col-md-5">
@@ -197,20 +197,20 @@
 <h4>5.緊急聯絡人</h4>
 <div class="alert alert-success">
     <!--緊急聯絡人-->
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-1 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             姓名
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[emergency_contact][name]" id="emergency_contact_name" class="form-control" value="<{$student.emergency_contact.name}>" placeholder="緊急聯絡人姓名">
         </div>
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             電話
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[emergency_contact][tel]" id="emergency_contact_tel" class="form-control" value="<{$student.emergency_contact.tel}>" placeholder="緊急聯絡人電話">
         </div>
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             住址
         </label>
         <div class="col-md-5">
@@ -222,20 +222,20 @@
 <h4>6.學歷及就學</h4>
 <div class="alert alert-info">
     <!--學歷及就學（國小）-->
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-2 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             國小畢業民國年
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_education][g_time]" id="stu_education_g_time" class="form-control" value="<{$student.stu_education.g_time}>" placeholder="國小畢業年度">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             國小畢業學校
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_education][g_school]" id="stu_education_g_school" class="form-control" value="<{$student.stu_education.g_school}>" placeholder="畢業學校">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             進入本校民國年
         </label>
         <div class="col-md-2">
@@ -243,20 +243,20 @@
         </div>
 
     </div>
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-2 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             本校畢業民國年
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_education][o_time]" id="stu_education_o_time" class="form-control" value="<{$student.stu_education.o_time}>" placeholder="本校畢業年">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             畢業後就讀學校
         </label>
         <div class="col-md-2">
             <input type="text" name="scs_students[stu_education][jh_school]" id="stu_education_jh_school" class="form-control" value="<{$student.stu_education.jh_school}>" placeholder="進入高中職校">
         </div>
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             就讀民國年
         </label>
         <div class="col-md-2">
@@ -270,18 +270,14 @@
     <!--身高-->
     <div class="input-group">
         <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-            <div class="input-group-prepend input-group-addon">
-                <span class="input-group-text"><{$year|default:''}>年級<{$smarty.const._MD_SCS_STU_HEIGHT}></span>
-            </div>
+            <span class="input-group-text"><{$year|default:''}>年級<{$smarty.const._MD_SCS_STU_HEIGHT}></span>
             <input type="number" name="scs_general[stu_height][<{$stage|default:''}>]" id="stu_height<{$stage|default:''}>" class="form-control validate[custom[number]] <{$edit_grade.$stage}>" value="<{$general.$stage.stu_height}>" placeholder="幾公分" <{$edit_grade.$stage}>>
         <{/foreach}>
     </div>
     <!--體重-->
     <div class="input-group" style="margin-top: 0.6rem;">
         <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-            <div class="input-group-prepend input-group-addon">
-                <span class="input-group-text"><{$year|default:''}>年級<{$smarty.const._MD_SCS_STU_WEIGHT}></span>
-            </div>
+            <span class="input-group-text"><{$year|default:''}>年級<{$smarty.const._MD_SCS_STU_WEIGHT}></span>
             <input type="number" name="scs_general[stu_weight][<{$stage|default:''}>]" id="stu_weight<{$stage|default:''}>" class="form-control validate[custom[number]] <{$edit_grade.$stage}>" value="<{$general.$stage.stu_weight}>" placeholder="幾公斤" <{$edit_grade.$stage}>>
         <{/foreach}>
     </div>
@@ -289,9 +285,9 @@
 
 <h4>8.生理缺陷</h4>
 <div class="alert alert-danger">
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--生理缺陷-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             生理缺陷
         </label>
         <div class="col-md-2">
@@ -302,7 +298,7 @@
         </div>
 
         <!--特殊疾病-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             曾患特殊疾病
         </label>
         <div class="col-md-2">

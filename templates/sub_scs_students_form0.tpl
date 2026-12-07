@@ -1,20 +1,20 @@
-<div class="form-group row mb-3 custom-gutter">
+<div class="row mb-3 custom-gutter">
     <!--學號-->
-    <label class="col-md-1 col-form-label text-md-right control-label">
+    <label class="col-md-1 col-form-label text-md-end control-label">
         <{$smarty.const._MD_SCS_STU_NO}>
     </label>
     <div class="col-md-2">
         <input type="text" name="scs_students[stu_no]" id="stu_no" class="form-control <{$readonly|default:''}>" value="<{$student.stu_no}>" placeholder="<{$smarty.const._MD_SCS_STU_NO}>" <{$readonly|default:''}>>
     </div>
     <!--姓名-->
-    <label class="col-md-1 col-form-label text-md-right control-label">
+    <label class="col-md-1 col-form-label text-md-end control-label">
         <{$smarty.const._MD_SCS_STU_NAME}>
     </label>
     <div class="col-md-2">
         <input type="text" name="scs_students[stu_name]" id="stu_name" class="form-control <{$readonly|default:''}> validate[required]" value="<{$student.stu_name}>" placeholder="<{$smarty.const._MD_SCS_STU_NAME}>" <{$readonly|default:''}>>
     </div>
     <!--性別-->
-    <label class="col-md-1 col-form-label text-md-right control-label">
+    <label class="col-md-1 col-form-label text-md-end control-label">
         <{$smarty.const._MD_SCS_STU_SEX}>
     </label>
     <div class="col-md-1">
@@ -30,7 +30,7 @@
     </div>
 
     <!--電子郵件-->
-    <label class="col-md-1 col-form-label text-md-right control-label">
+    <label class="col-md-1 col-form-label text-md-end control-label">
         Email
     </label>
     <div class="col-md-3">

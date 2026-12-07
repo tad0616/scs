@@ -39,7 +39,7 @@ if (($start !== '' && !preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $start)) || 
 }
 
 if (empty($stu_id)) {
-    redirect_header($_SERVER['HTTP_REFERER'], 3, '未指定學生');
+    redirect_header(Tools::safe_referer('consult.php'), 3, '未指定學生');
 }
 
 Tools::chk_consult_power(__FILE__, __LINE__, 'download', $stu_id);

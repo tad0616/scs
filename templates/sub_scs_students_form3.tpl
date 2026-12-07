@@ -1,16 +1,14 @@
 
 <h4>學習狀況</h4>
 <div class="alert alert-info">
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <label class="col-md-2 col-form-label">
         最喜歡的學科
         </label>
         <div class="col-md-10">
             <div class="input-group">
                 <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-                    <div class="input-group-prepend input-group-addon">
-                        <span class="input-group-text"><{$year|default:''}>年級</span>
-                    </div>
+                    <span class="input-group-text"><{$year|default:''}>年級</span>
                     <{if $edit_grade.$stage==''}>
                         <select name="scs_general[favorite_subject][<{$stage|default:''}>][]" id="favorite_subject<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
@@ -27,16 +25,14 @@
     </div>
 
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <label class="col-md-2 col-form-label">
         最感困難的學科
         </label>
         <div class="col-md-10">
             <div class="input-group">
                 <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-                    <div class="input-group-prepend input-group-addon">
-                        <span class="input-group-text"><{$year|default:''}>年級</span>
-                    </div>
+                    <span class="input-group-text"><{$year|default:''}>年級</span>
                     <{if $edit_grade.$stage==''}>
                         <select name="scs_general[difficult_subject][<{$stage|default:''}>][]" id="difficult_subject<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
@@ -52,16 +48,14 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <label class="col-md-2 col-form-label">
         特殊專長
         </label>
         <div class="col-md-10">
             <div class="input-group">
                 <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-                    <div class="input-group-prepend input-group-addon">
-                        <span class="input-group-text"><{$year|default:''}>年級</span>
-                    </div>
+                    <span class="input-group-text"><{$year|default:''}>年級</span>
                     <{if $edit_grade.$stage==''}>
                         <select name="scs_general[expertise][<{$stage|default:''}>][]" id="expertise<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
@@ -78,16 +72,14 @@
     </div>
 
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <label class="col-md-2 col-form-label">
         休閒興趣
         </label>
         <div class="col-md-10">
             <div class="input-group">
                 <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-                    <div class="input-group-prepend input-group-addon">
-                        <span class="input-group-text"><{$year|default:''}>年級</span>
-                    </div>
+                    <span class="input-group-text"><{$year|default:''}>年級</span>
                     <{if $edit_grade.$stage==''}>
                         <select name="scs_general[interest][<{$stage|default:''}>][]" id="interest<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
@@ -103,37 +95,33 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <label class="col-md-2 col-form-label">
         參加校內社團
         </label>
         <div class="col-md-10">
             <div class="input-group">
                 <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-                    <div class="input-group-prepend input-group-addon">
-                        <span class="input-group-text"><{$year|default:''}>年級</span>
-                    </div>
+                    <span class="input-group-text"><{$year|default:''}>年級</span>
                     <input type="text" name="scs_general[club][<{$stage|default:''}>]" id="club<{$stage|default:''}>" class="form-control <{$edit_grade.$stage}>" value="<{$general.$stage.club}>" placeholder="" <{$edit_grade.$stage}>>
                 <{/foreach}>
             </div>
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <label class="col-md-2 col-form-label">
         擔任班級幹部
         </label>
         <div class="col-md-10">
             <div class="input-group">
                 <{foreach from=$smarty.session.stages key=year item=stage name=stages}>
-                    <div class="input-group-prepend input-group-addon">
-                        <span class="input-group-text"><{$year|default:''}>年級</span>
-                    </div>
+                    <span class="input-group-text"><{$year|default:''}>年級</span>
                     <{if $edit_grade.$stage==''}>
                         <select name="scs_general[cadre][<{$stage|default:''}>][]" id="cadre<{$stage|default:''}>" class="form-control " size=1>
                             <option value=""></option>
                             <{foreach from=$cadre_arr key=k item=opt}>
-                                <option value="<{$opt|default:''}>" <{if is_array($general.$stage.cadre) && $opt|in_array:$general.$stage.cadre}>selected="selected"<{/if}>><{$opt|default:''}></option>
+                                <option value="<{$opt|default:''}>" <{if $general.$stage.cadre|default:null|is_array && $opt|in_array:$general.$stage.cadre}>selected="selected"<{/if}>><{$opt|default:''}></option>
                             <{/foreach}>
                         </select>
                     <{else}>

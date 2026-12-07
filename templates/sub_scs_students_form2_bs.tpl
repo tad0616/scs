@@ -1,15 +1,13 @@
 
-<h3 id="bs_zone">兄弟姊妹</h4>
+<h3 id="bs_zone">兄弟姊妹</h3>
 <div id="new_form">
     <{foreach from=$brother_sister key=i item=bs}>
-        <div class="alert alert-success alert-dismissable">
-            <button type="button" class="close remove_me" data-dismiss="alert" id="<{$i|default:''}>" aria-hidden="true">
-                &times;
-            </button>
+        <div class="alert alert-success alert-dismissible fade show">
+            <button type="button" class="btn-close remove_me" data-bs-dismiss="alert" id="<{$i|default:''}>" aria-label="移除"></button>
 
-            <div class="form-group row mb-3 custom-gutter">
+            <div class="row mb-3 custom-gutter">
                 <!--稱謂-->
-                <label class="col-md-1 col-form-label text-md-right control-label">
+                <label class="col-md-1 col-form-label text-md-end control-label">
                     稱謂
                 </label>
                 <div class="col-md-2">
@@ -21,7 +19,7 @@
                 </div>
 
                 <!--姓名-->
-                <label class="col-md-1 col-form-label text-md-right control-label">
+                <label class="col-md-1 col-form-label text-md-end control-label">
                     姓名
                 </label>
                 <div class="col-md-2">
@@ -29,7 +27,7 @@
                 </div>
 
                 <!--畢業（肄）學校-->
-                <label class="col-md-1 col-form-label text-md-right control-label">
+                <label class="col-md-1 col-form-label text-md-end control-label">
                     畢業校
                 </label>
                 <div class="col-md-2">
@@ -37,7 +35,7 @@
                 </div>
 
                 <!--出生年次-->
-                <label class="col-md-1 col-form-label text-md-right control-label">
+                <label class="col-md-1 col-form-label text-md-end control-label">
                     出生年
                 </label>
                 <div class="col-md-2">
@@ -46,8 +44,8 @@
             </div>
 
             <!--備註-->
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-1 col-form-label text-md-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label class="col-md-1 col-form-label text-md-end control-label">
                     <{$smarty.const._MD_SCS_BS_NOTE}>
                 </label>
                 <div class="col-md-11">
@@ -61,13 +59,11 @@
 <!--表單樣板-->
 
 <div style="display:none;">
-    <div class="alert alert-success alert-dismissable" id="form_data">
-        <button type="button" class="close" data-dismiss="alert" id="remove_me" aria-hidden="true">
-            &times;
-        </button>
-        <div class="form-group row mb-3 custom-gutter">
+    <div class="alert alert-success alert-dismissible fade show" id="form_data">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" id="remove_me" aria-label="移除"></button>
+        <div class="row mb-3 custom-gutter">
             <!--稱謂-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 稱謂
             </label>
             <div class="col-md-2">
@@ -79,7 +75,7 @@
             </div>
 
             <!--姓名-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 姓名
             </label>
             <div class="col-md-2">
@@ -87,7 +83,7 @@
             </div>
 
             <!--畢業（肄）學校-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 畢業校
             </label>
             <div class="col-md-2">
@@ -95,7 +91,7 @@
             </div>
 
             <!--出生年次-->
-            <label class="col-md-1 col-form-label text-md-right control-label">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 出生年
             </label>
             <div class="col-md-2">
@@ -104,8 +100,8 @@
         </div>
 
         <!--備註-->
-        <div class="form-group row mb-3 custom-gutter">
-            <label class="col-md-1 col-form-label text-md-right control-label">
+        <div class="row mb-3 custom-gutter">
+            <label class="col-md-1 col-form-label text-md-end control-label">
                 <{$smarty.const._MD_SCS_BS_NOTE}>
             </label>
             <div class="col-md-11">
@@ -116,7 +112,7 @@
     <button type="button" id="remove_me" class="btn btn-sm btn-danger" ><{$smarty.const._TAD_DEL}></button>
 </div>
 
-<div class="text-right">
+<div class="text-end">
     <a href="#bs_zone" id="add_form" class="btn btn-success">新增兄弟姊妹</a>
 </div>
 

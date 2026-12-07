@@ -38,8 +38,8 @@
     <div class="row">
         <div class="col-md-4">
             <h3><{$school_year|default:''}>學年「輔導主任」設定</h3>
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-6 col-form-label text-sm-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label class="col-md-6 col-form-label text-sm-end control-label">
                     <{$school_year|default:''}>學年「輔導主任」
                 </label>
                 <div class="col-md-6">
@@ -56,8 +56,8 @@
         </div>
         <div class="col-md-4">
             <h3><{$school_year|default:''}>學年「專任輔導教師」設定</h3>
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-6 col-form-label text-sm-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label class="col-md-6 col-form-label text-sm-end control-label">
                     <{$school_year|default:''}>學年「專任輔導教師」
                 </label>
                 <div class="col-md-6">
@@ -72,23 +72,23 @@
         </div>
         <div class="col-md-4">
             <h3><{$school_year|default:''}>學年開放學生填寫日期設定</h3>
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-5 col-form-label text-sm-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label class="col-md-5 col-form-label text-sm-end control-label">
                     開始填寫日期
                 </label>
                 <div class="col-md-7">
                     <input type="text" name="class_teacher[stu_start_sign]" id="stu_start_sign" class="form-control" value="<{$setup.stu_start_sign.0|default:''|escape}>"  onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="">
                 </div>
             </div>
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-5 col-form-label text-sm-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label class="col-md-5 col-form-label text-sm-end control-label">
                     結束填寫日期
                 </label>
                 <div class="col-md-7">
                     <input type="text" name="class_teacher[stu_stop_sign]" id="stu_stop_sign" class="form-control" value="<{$setup.stu_stop_sign.0|default:''|escape}>"  onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="">
                 </div>
             </div>
-            <div class="text-right">
+            <div class="text-end">
                 兩者都空白表示不限制，學生隨時可填
             </div>
         </div>
@@ -101,8 +101,8 @@
         <{foreach from=$all_class key=stu_grade item=grade_class}>
             <div class="col-md-4">
                 <{foreach from=$grade_class key=stu_class item=count}>
-                    <div class="form-group row mb-3 custom-gutter">
-                        <label class="col-md-6 col-form-label text-sm-right control-label">
+                    <div class="row mb-3 custom-gutter">
+                        <label class="col-md-6 col-form-label text-sm-end control-label">
                             <{$school_year|default:''}>學年 <{$stu_grade|default:''}>年<{$stu_class|default:''}>班（共<{$count|default:''}>人）
                         </label>
                         <div class="col-md-6">

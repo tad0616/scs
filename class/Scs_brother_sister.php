@@ -214,7 +214,7 @@ class Scs_brother_sister
         $stu_id = (int) $stu_id;
         Tools::chk_scs_power(__FILE__, __LINE__, 'destroy', $stu_id, $school_year);
 
-        if (empty($stu_id) or empty($bs_relationship)) {
+        if (empty($stu_id)) {
             return;
         }
 

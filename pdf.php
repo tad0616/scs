@@ -40,6 +40,9 @@ Tools::chk_scs_power(__FILE__, __LINE__, 'show', $stu_id, $school_year);
 
 $general        = Scs_general::get($stu_id);
 $stu            = Scs_students::get($stu_id);
+if (empty($stu)) {
+    redirect_header(Tools::safe_referer('index.php'), 3, '無資料');
+}
 $parents        = Scs_parents::get($stu_id);
 $guardian       = Scs_guardian::get($stu_id);
 $brother_sister = Scs_brother_sister::get($stu_id);
@@ -47,10 +50,6 @@ $brother_sister = Scs_brother_sister::get($stu_id);
 $TadUpFiles = new TadUpFiles("scs");
 $TadUpFiles->set_col("stu_id", $stu_id);
 $stu['photo'] = $TadUpFiles->get_pic_file('images', 'url');
-
-if (empty($stu)) {
-    redirect_header($_SERVER['HTTP_REFERER'], 3, '無資料');
-}
 
 $now_grade  = Tools::array_key_last($general);
 $fill_grade = ($now_grade >= 7) ? 7 : 1;

@@ -6,13 +6,13 @@
             <li style="line-height:1.5em;">欄位需和<a href="../demo.xlsx">範例檔</a>一致<span class="text-danger">（請勿刪除「XX國中X學年度第X學期...」那一行，會導致匯入失敗！）</span></li>
             <li style="line-height:1.5em;">每學年都要匯入一次</li>
             <li style="line-height:1.5em;">可匯入多次，同一個學年的話會以後面匯入的資料蓋掉前面的資料</li>
-            <li style="line-height:1.5em;">若有罕見字（如：𧛟）導致匯入錯誤，可<a href="https://www.online-toolz.com/tools/unicode-html-entities-convertor.php" target="_blank">透過此工具將罕見字轉為特殊碼</a>，並修改Excel檔內容（如：<img src="../images/html_unicode.png">）再匯入。</li>
+            <li style="line-height:1.5em;">若有罕見字（如：𧛟）導致匯入錯誤，可<a href="https://www.online-toolz.com/tools/unicode-html-entities-convertor.php" target="_blank" rel="noopener noreferrer">透過此工具將罕見字轉為特殊碼（另開新視窗）</a>，並修改Excel檔內容（如：<img src="../images/html_unicode.png" alt="罕見字轉碼範例">）再匯入。</li>
         </ol>
-        </br>
+        <br>
 
         <form action="main.php" method="post" enctype="multipart/form-data">
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-4 col-form-label">
+            <div class="row mb-3 custom-gutter">
+                <label for="school_year" class="col-md-4 col-form-label">
                     學年度
                 </label>
                 <div class="col-md-8">
@@ -20,10 +20,10 @@
                 </div>
             </div>
 
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-4 col-form-label">
+            <div class="row mb-3 custom-gutter">
+                <span class="col-md-4 col-form-label">
                     匯入模式
-                </label>
+                </span>
                 <div class="col-md-8">
                     <div class="form-check">
                         <label class="form-check-label">
@@ -42,12 +42,12 @@
 
 
             <!--請選擇 xlsx 檔-->
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-4 col-form-label">
+            <div class="row mb-3 custom-gutter">
+                <label for="userfile" class="col-md-4 col-form-label">
                     請選擇 xlsx 檔
                 </label>
                 <div class="col-md-8">
-                    <input type="file" name="userfile" id="userfile" class="form-control validate[required]"  placeholder="請選擇 xlsx 檔" accept=".xlsx">
+                    <input type="file" name="userfile" id="userfile" class="form-control validate[required]" placeholder="請選擇 xlsx 檔" accept=".xlsx">
                 </div>
             </div>
             <{$token_form|default:''}>
@@ -56,6 +56,6 @@
         </form>
     </div>
     <div class="col-md-6">
-        <img src="../images/export.png" alt="從臺南市國中學籍系統匯出學生資料" class="img-fluid img-fluid img-responsive">
+        <img src="../images/export.png" alt="從臺南市國中學籍系統匯出學生資料" class="img-fluid">
     </div>
 </div>

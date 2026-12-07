@@ -1,8 +1,8 @@
 <h4>父</h4>
 <div class="alert alert-success">
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--姓名-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             父姓名
         </label>
         <div class="col-md-2">
@@ -10,7 +10,7 @@
         </div>
 
         <!--存歿-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_SURVIVE}>
         </label>
         <div class="col-md-2">
@@ -22,7 +22,7 @@
         </div>
 
         <!--出生年次-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_YEAR}>
         </label>
         <div class="col-md-2">
@@ -30,7 +30,7 @@
         </div>
 
         <!--教育程度-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_EDU}>
         </label>
         <div class="col-md-2">
@@ -42,9 +42,9 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--電子信箱-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             Email
         </label>
         <div class="col-md-3">
@@ -52,7 +52,7 @@
         </div>
 
         <!--手機電話-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             手機
         </label>
         <div class="col-md-3">
@@ -60,7 +60,7 @@
         </div>
 
         <!--公司電話-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             電話
         </label>
         <div class="col-md-3">
@@ -68,9 +68,9 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--職業-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             父<{$smarty.const._MD_SCS_PARENT_JOB}>
         </label>
         <div class="col-md-3">
@@ -83,7 +83,7 @@
         </div>
 
         <!--工作機構-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             公司名
         </label>
         <div class="col-md-3">
@@ -91,7 +91,7 @@
         </div>
 
         <!--職稱-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_TITLE}>
         </label>
         <div class="col-md-3">
@@ -103,9 +103,9 @@
 <h4>母</h4>
 <div class="alert alert-info">
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--姓名-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             母姓名
         </label>
         <div class="col-md-2">
@@ -113,7 +113,7 @@
         </div>
 
         <!--存歿-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_SURVIVE}>
         </label>
         <div class="col-md-2">
@@ -125,7 +125,7 @@
         </div>
 
         <!--出生年次-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_YEAR}>
         </label>
         <div class="col-md-2">
@@ -133,7 +133,7 @@
         </div>
 
         <!--教育程度-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_EDU}>
         </label>
         <div class="col-md-2">
@@ -145,16 +145,16 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--電子信箱-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             Email
         </label>
         <div class="col-md-3">
             <input type="text" name="scs_parents[母][parent_email]" id="parent_email_m" class="form-control " value="<{$parents.m.parent_email}>" placeholder="<{$smarty.const._MD_SCS_PARENT_EMAIL}>">
         </div>
         <!--手機電話-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             手機
         </label>
         <div class="col-md-3">
@@ -162,7 +162,7 @@
         </div>
 
         <!--公司電話-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             電話
         </label>
         <div class="col-md-3">
@@ -170,9 +170,9 @@
         </div>
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--職業-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             母<{$smarty.const._MD_SCS_PARENT_JOB}>
         </label>
         <div class="col-md-3">
@@ -185,7 +185,7 @@
         </div>
 
         <!--工作機構-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             公司名
         </label>
         <div class="col-md-3">
@@ -193,7 +193,7 @@
         </div>
 
         <!--職稱-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_PARENT_TITLE}>
         </label>
         <div class="col-md-3">
@@ -205,9 +205,9 @@
 <h4>監護人</h4>
 <div class="alert alert-warning">
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--姓名-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_GUARDIAN_NAME}>
         </label>
         <div class="col-md-2">
@@ -215,7 +215,7 @@
         </div>
 
         <!--性別-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_GUARDIAN_SEX}>
         </label>
         <div class="col-md-2">
@@ -231,7 +231,7 @@
         </div>
 
         <!--關係-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_GUARDIAN_TITLE}>
         </label>
         <div class="col-md-2">
@@ -244,7 +244,7 @@
         </div>
 
         <!--電話-->
-        <label class="col-md-1 col-form-label text-md-right control-label">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_GUARDIAN_TEL}>
         </label>
         <div class="col-md-2">
@@ -253,8 +253,8 @@
     </div>
 
     <!--通訊處-->
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-1 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-1 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_GUARDIAN_ADDR}>
         </label>
         <div class="col-md-11">

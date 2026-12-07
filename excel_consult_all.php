@@ -35,7 +35,7 @@ if (($start !== '' && !preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/', $start)) || 
 }
 
 if (empty($consult_uid)) {
-    redirect_header($_SERVER['HTTP_REFERER'], 3, '未指定教師');
+    redirect_header(Tools::safe_referer('consult.php'), 3, '未指定教師');
 }
 
 Tools::chk_consult_power(__FILE__, __LINE__, 'statistics', '', '', $consult_uid);
@@ -120,10 +120,11 @@ if ($start or $end) {
     $date = "（{$start_txt}{$end_txt}）";
 }
 
-$excel_title = $title . "-{$consult['consult_name']}{$date}";
-$excel_title = (_CHARSET === 'UTF-8') ? iconv('UTF-8', 'Big5', $excel_title) : $excel_title;
+$excel_title   = $title . "-{$consult['consult_name']}{$date}";
+$safe_title    = str_replace(["\r", "\n", '"', '\\', '/', ':', '*', '?', '<', '>', '|'], '', $excel_title);
+$encoded_title = rawurlencode($safe_title . '.xlsx');
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header("Content-Disposition: attachment;filename={$excel_title}.xlsx");
+header("Content-Disposition: attachment; filename=\"export.xlsx\"; filename*=UTF-8''{$encoded_title}");
 header('Cache-Control: max-age=0');
 $objWriter = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($objPHPExcel, 'Xlsx');
 $objWriter->setPreCalculateFormulas(false);

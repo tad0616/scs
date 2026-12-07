@@ -27,7 +27,7 @@ $GLOBALS['xoopsOption']['template_main'] = 'scs_consult.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 scs_register_smarty_plugins($xoopsTpl);
 Tools::check_tad_base_notice($xoopsTpl);
-if (!$_SESSION['counselor'] and !$_SESSION['tutor'] and !$_SESSION['tea_class_arr']) {
+if (empty($_SESSION['counselor']) && empty($_SESSION['tutor']) && empty($_SESSION['tea_class_arr'])) {
     redirect_header('index.php', 3, '無權限');
 }
 /*-----------功能函數區----------*/
@@ -97,7 +97,7 @@ switch ($op) {
 
     //顯示某筆資料
     case 'scs_consult_show':
-        Scs_consult::show($consult_id);
+        Scs_consult::show($consult_id, $stu_id);
         break;
 
     //預設動作

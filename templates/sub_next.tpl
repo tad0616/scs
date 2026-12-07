@@ -9,6 +9,6 @@
         <{assign var="new_url" value="$xoops_url/modules/scs/index.php?stu_id=`$next.stu_id`"}>
     <{/if}>
     <{if $new_url|default:false}>
-        <a href="<{$new_url|default:''}>" data-toggle="tooltip" title="下一位：<{$next.stu_seat_no}> <{$next.stu_name}>" <{if $next.stu_id==''}>class="disabled"<{/if}>><img src="<{$xoops_url}>/modules/scs/images/next.png"></a>
+        <a href="<{$new_url|default:''}>" data-bs-toggle="tooltip" title="下一位：<{$next.stu_seat_no}> <{$next.stu_name}>" <{if $next.stu_id==''}>class="disabled" aria-disabled="true"<{/if}>><img src="<{$xoops_url}>/modules/scs/images/next.png" alt="下一位：<{$next.stu_seat_no}> <{$next.stu_name}>"></a>
     <{/if}>
 <{/if}>

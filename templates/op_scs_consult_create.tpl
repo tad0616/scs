@@ -11,8 +11,8 @@
 <form action="<{$smarty.server.PHP_SELF}>" method="post" id="myForm" enctype="multipart/form-data" class="form-horizontal">
 
     <!--會談日期-->
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-2 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_CONSULT_DATE}>
         </label>
         <div class="col-md-2">
@@ -20,7 +20,7 @@
         </div>
 
         <!--會談開始時間-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_CONSULT_START}>
         </label>
         <div class="col-md-2">
@@ -28,7 +28,7 @@
         </div>
 
         <!--會談結束時間-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_CONSULT_END}>
         </label>
         <div class="col-md-2">
@@ -37,9 +37,9 @@
 
     </div>
 
-    <div class="form-group row mb-3 custom-gutter">
+    <div class="row mb-3 custom-gutter">
         <!--來談動機-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_CONSULT_MOTIVATION}>
         </label>
         <div class="col-md-2">
@@ -52,7 +52,7 @@
         </div>
 
         <!--問題類別-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_CONSULT_KIND}>
         </label>
         <div class="col-md-2">
@@ -64,7 +64,7 @@
             </datalist>
         </div>
         <!--處理方式-->
-        <label class="col-md-2 col-form-label text-md-right control-label">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             <{$smarty.const._MD_SCS_CONSULT_METHOD}>
         </label>
         <div class="col-md-2">
@@ -79,7 +79,7 @@
 
     <div class="alert alert-warning">
         <!--主要原因-->
-        <div class="form-group row mb-3 custom-gutter">
+        <div class="row mb-3 custom-gutter">
             <div class="col-md-12">
                 <input type="text" name="consult_reason" id="consult_reason" class="form-control " value="<{$DBV.consult_reason}>" placeholder="<{$smarty.const._MD_SCS_CONSULT_REASON}>">
             </div>
@@ -87,7 +87,7 @@
 
 
         <!--會談紀要-->
-        <div class="form-group row mb-3 custom-gutter">
+        <div class="row mb-3 custom-gutter">
             <div class="col-md-12">
                 <textarea name="consult_note" rows=10 id="consult_note" class="form-control " placeholder="<{$smarty.const._MD_SCS_CONSULT_NOTE}>"><{$DBV.consult_note}></textarea>
             </div>
@@ -95,8 +95,8 @@
     </div>
 
     <!--上傳-->
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-2 col-form-label text-md-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label class="col-md-2 col-form-label text-md-end control-label">
             相關檔案
         </label>
         <div class="col-md-10">
