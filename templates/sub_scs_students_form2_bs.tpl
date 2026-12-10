@@ -7,49 +7,49 @@
 
             <div class="row mb-3 custom-gutter">
                 <!--稱謂-->
-                <label class="col-md-1 col-form-label text-md-end control-label">
+                <label for="bs_relationship<{$i|default:''}>" class="col-md-1 col-form-label text-md-end control-label">
                     稱謂
                 </label>
                 <div class="col-md-2">
                     <select name="scs_brother_sister[bs_relationship][<{$i|default:''}>]" id="bs_relationship<{$i|default:''}>" class="form-control " size=1>
                         <{foreach from=$bs_relationship_arr key=k item=title}>
-                            <option value="<{$title|default:''}>" <{if $bs.bs_relationship == $title}>selected="selected"<{/if}>><{$title|default:''}></option>
+                            <option value="<{$title|default:''}>" <{if $bs.bs_relationship|default:'' == $title|default:''}>selected="selected"<{/if}>><{$title|default:''}></option>
                         <{/foreach}>
                     </select>
                 </div>
 
                 <!--姓名-->
-                <label class="col-md-1 col-form-label text-md-end control-label">
+                <label for="bs_name<{$i|default:''}>" class="col-md-1 col-form-label text-md-end control-label">
                     姓名
                 </label>
                 <div class="col-md-2">
-                    <input type="text" name="scs_brother_sister[bs_name][<{$i|default:''}>]" id="bs_name<{$i|default:''}>" class="form-control" value="<{$bs.bs_name}>" placeholder="姓名">
+                    <input type="text" name="scs_brother_sister[bs_name][<{$i|default:''}>]" id="bs_name<{$i|default:''}>" class="form-control" value="<{$bs.bs_name|default:''}>" placeholder="姓名">
                 </div>
 
                 <!--畢業（肄）學校-->
-                <label class="col-md-1 col-form-label text-md-end control-label">
+                <label for="bs_school<{$i|default:''}>" class="col-md-1 col-form-label text-md-end control-label">
                     畢業校
                 </label>
                 <div class="col-md-2">
-                    <input type="text" name="scs_brother_sister[bs_school][<{$i|default:''}>]" id="bs_school<{$i|default:''}>" class="form-control" value="<{$bs.bs_school}>" placeholder="畢（肄）業學校">
+                    <input type="text" name="scs_brother_sister[bs_school][<{$i|default:''}>]" id="bs_school<{$i|default:''}>" class="form-control" value="<{$bs.bs_school|default:''}>" placeholder="畢（肄）業學校">
                 </div>
 
                 <!--出生年次-->
-                <label class="col-md-1 col-form-label text-md-end control-label">
+                <label for="bs_year<{$i|default:''}>" class="col-md-1 col-form-label text-md-end control-label">
                     出生年
                 </label>
                 <div class="col-md-2">
-                    <input type="text" name="scs_brother_sister[bs_year][<{$i|default:''}>]" id="bs_year<{$i|default:''}>" class="form-control " value="<{$bs.bs_year}>" placeholder="出生年">
+                    <input type="text" name="scs_brother_sister[bs_year][<{$i|default:''}>]" id="bs_year<{$i|default:''}>" class="form-control " value="<{$bs.bs_year|default:''}>" placeholder="出生年">
                 </div>
             </div>
 
             <!--備註-->
             <div class="row mb-3 custom-gutter">
-                <label class="col-md-1 col-form-label text-md-end control-label">
+                <label for="bs_note<{$i|default:''}>" class="col-md-1 col-form-label text-md-end control-label">
                     <{$smarty.const._MD_SCS_BS_NOTE}>
                 </label>
                 <div class="col-md-11">
-                    <input type="text" name="scs_brother_sister[bs_note][<{$i|default:''}>]" id="bs_note<{$i|default:''}>" class="form-control " value="<{$bs.bs_note}>" placeholder="<{$smarty.const._MD_SCS_BS_NOTE}>">
+                    <input type="text" name="scs_brother_sister[bs_note][<{$i|default:''}>]" id="bs_note<{$i|default:''}>" class="form-control " value="<{$bs.bs_note|default:''}>" placeholder="<{$smarty.const._MD_SCS_BS_NOTE}>">
                 </div>
             </div>
         </div>
@@ -63,7 +63,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" id="remove_me" aria-label="移除"></button>
         <div class="row mb-3 custom-gutter">
             <!--稱謂-->
-            <label class="col-md-1 col-form-label text-md-end control-label">
+            <label for="bs_relationship" class="col-md-1 col-form-label text-md-end control-label">
                 稱謂
             </label>
             <div class="col-md-2">
@@ -75,7 +75,7 @@
             </div>
 
             <!--姓名-->
-            <label class="col-md-1 col-form-label text-md-end control-label">
+            <label for="bs_name" class="col-md-1 col-form-label text-md-end control-label">
                 姓名
             </label>
             <div class="col-md-2">
@@ -83,7 +83,7 @@
             </div>
 
             <!--畢業（肄）學校-->
-            <label class="col-md-1 col-form-label text-md-end control-label">
+            <label for="bs_school" class="col-md-1 col-form-label text-md-end control-label">
                 畢業校
             </label>
             <div class="col-md-2">
@@ -91,7 +91,7 @@
             </div>
 
             <!--出生年次-->
-            <label class="col-md-1 col-form-label text-md-end control-label">
+            <label for="bs_year" class="col-md-1 col-form-label text-md-end control-label">
                 出生年
             </label>
             <div class="col-md-2">
@@ -101,7 +101,7 @@
 
         <!--備註-->
         <div class="row mb-3 custom-gutter">
-            <label class="col-md-1 col-form-label text-md-end control-label">
+            <label for="bs_note" class="col-md-1 col-form-label text-md-end control-label">
                 <{$smarty.const._MD_SCS_BS_NOTE}>
             </label>
             <div class="col-md-11">
@@ -109,7 +109,7 @@
             </div>
         </div>
     </div>
-    <button type="button" id="remove_me" class="btn btn-sm btn-danger" ><{$smarty.const._TAD_DEL}></button>
+    <button type="button" class="btn btn-sm btn-danger" ><{$smarty.const._TAD_DEL}></button>
 </div>
 
 <div class="text-end">
@@ -120,7 +120,7 @@
 
     $(document).ready(function(){
         <{if $bs|default:false}>
-            var form_index=<{$i|default:''}>;
+            var form_index=<{$bs_max_index|default:0}>;
         <{else}>
             var form_index=0;
             form_index = clone_form(form_index);
@@ -155,7 +155,13 @@
             $(this).data("id", form_index);
         });
 
-        $("#form_data" + form_index + "  div").each(function(){
+        // 複製後同步更新 label 的 for，對應改名後的欄位 id
+        $("#form_data" + form_index + " label[for]").each(function(){
+            $(this).attr("for", $(this).attr("for") + form_index);
+        });
+
+        // 只改有 id 的元素，避免無 id 的 div 被設成重複的數字 id；移除鈕也一併改名
+        $("#form_data" + form_index + " div[id], #form_data" + form_index + " button[id]").each(function(){
             $(this).prop("id",$(this).prop("id") + form_index);
         });
 

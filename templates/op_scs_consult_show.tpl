@@ -1,4 +1,4 @@
-<h2 class="scs"><{$consult_date|default:''}> <{$stu.stu_name}>：<{$consult_reason|default:''}></h2>
+<h2 class="scs"><{$consult_date|default:''}> <{$stu.stu_name|default:''}>：<{$consult_reason|default:''}></h2>
 
 <div class="alert alert-info">
     <{include file="$xoops_rootpath/modules/scs/templates/sub_year_grade_class_menu.tpl"}>

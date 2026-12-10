@@ -36,6 +36,9 @@ function xoops_module_update_scs($module, $old_version)
         Update::go_dc_sort();
     }
 
+    // 補建缺少的刪除備份資料表（舊版升級可能缺 scs_brother_sister_del 等）
+    Update::ensure_del_tables();
+
     // 補齊常用查詢複合索引（含對應 *_del 資料表）
     $indexes = [
         ['scs_general', 'idx_year_grade_class_seat', '`school_year`,`stu_grade`,`stu_class`,`stu_seat_no`'],

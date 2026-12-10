@@ -54,11 +54,31 @@ function scs_teacher_setup($school_year = '')
     $xoopsTpl->assign('school_year_arr', $school_year_arr);
 }
 
+// 逐筆刪除多選欄位目前已存在的所有 data_sort 列（delData 不帶排序時只會刪到 data_sort=0）
+function clear_multi_data($TadDataCenter, array $keys)
+{
+    $old_data = $TadDataCenter->getData();
+    foreach ($keys as $key) {
+        foreach (array_keys($old_data[$key] ?? []) as $sort) {
+            $TadDataCenter->delData($key, $sort);
+        }
+    }
+}
+
 // 儲存設定
 function save_class_teacher($school_year, $class_teacher)
 {
     global $TadDataCenter;
+    // 多選欄位（如專輔 tutor）先整批清除舊資料，避免名單縮短時殘留舊的 data_sort 列；全部取消勾選時也要清除
+    $multi_keys = ['tutor'];
+    foreach ($class_teacher as $class => $val) {
+        if (is_array($val) && !in_array($class, $multi_keys, true)) {
+            $multi_keys[] = $class;
+        }
+    }
+
     $TadDataCenter->set_col('school_year_class', $school_year);
+    clear_multi_data($TadDataCenter, $multi_keys);
     $data_arr = [];
     foreach ($class_teacher as $class => $val) {
         if (is_array($val)) {
@@ -72,6 +92,7 @@ function save_class_teacher($school_year, $class_teacher)
     $TadDataCenter->saveCustomData($data_arr);
 
     $TadDataCenter->set_col('teacher_name', $school_year);
+    clear_multi_data($TadDataCenter, $multi_keys);
     $data_arr = [];
     foreach ($class_teacher as $class => $val) {
         if (is_array($val)) {

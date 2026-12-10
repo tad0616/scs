@@ -24,13 +24,13 @@
                 <div class="col-md-4">
                     <div class="form-check form-check-inline">
                         <label class="form-check-label">
-                            <input class="form-check-input" type="radio" name="semester" value="1" <{if $semester!='2'}>checked<{/if}>>
+                            <input class="form-check-input" type="radio" name="semester" value="1" <{if $semester|default:''!='2'}>checked<{/if}>>
                             1
                         </label>
                     </div>
                     <div class="form-check form-check-inline">
                         <label class="form-check-label">
-                            <input class="form-check-input" type="radio" name="semester" value="2" <{if $semester=='2'}>checked<{/if}>>
+                            <input class="form-check-input" type="radio" name="semester" value="2" <{if $semester|default:''=='2'}>checked<{/if}>>
                             2
                         </label>
                     </div>

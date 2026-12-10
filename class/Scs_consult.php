@@ -211,7 +211,7 @@ class Scs_consult
         '{$consult_note}',
         '{$consult_uid}'
         )";
-        $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
         //取得最後新增資料的流水編號
         $consult_id = $xoopsDB->getInsertId();

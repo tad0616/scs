@@ -119,6 +119,18 @@ class Scs_general
             $_SESSION['stages']    = (Tools::array_key_last($DBV) >= 7) ? ['七' => 7, '八' => 8, '九' => 9] : ['一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5, '六' => 6];
         }
 
+        // 唯讀年段的多選欄位改用以「;」串接的字串輸出，避免陣列被輸出成「Array」後存回資料庫
+        foreach ((array) $DBV as $g => $grade_data) {
+            // 幹部在資料庫是以「;」串接的字串，表單的下拉選單需要陣列才能預選
+            if (isset($grade_data['cadre']) && !is_array($grade_data['cadre'])) {
+                $DBV[$g]['cadre'] = $grade_data['cadre'] = ($grade_data['cadre'] === '') ? [] : explode(';', $grade_data['cadre']);
+            }
+            foreach (['cadre', 'favorite_subject', 'difficult_subject', 'expertise', 'interest'] as $col) {
+                $vals = array_filter((array) ($grade_data[$col] ?? []), fn($v) => $v !== '' && $v !== 'Array');
+                $DBV[$g][$col . '_str'] = implode(';', $vals);
+            }
+        }
+
         $xoopsTpl->assign('general', Tools::html_escape($DBV));
         //預設值設定
         foreach ($form2_other_arr as $other) {
@@ -257,6 +269,10 @@ class Scs_general
         Tools::chk_scs_power(__FILE__, __LINE__, 'show', $stu_id, $school_year);
 
         $all = self::get($stu_id);
+
+        // 依該生的年級決定要顯示的年段（與 create() 相同），避免沿用其他學生或未設定的 session
+        $_SESSION['stu_stage'] = (Tools::array_key_last($all) >= 7) ? '國中' : '國小';
+        $_SESSION['stages']    = (Tools::array_key_last($all) >= 7) ? ['七' => 7, '八' => 8, '九' => 9] : ['一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5, '六' => 6];
 
         $myts = \MyTextSanitizer::getInstance();
 

@@ -441,6 +441,15 @@ class Tools
         $def_stu_class   = (int) $def_stu_class;
         $xoopsTpl->assign('stu_id', $stu_id);
 
+        // 先給選單用的樣板變數預設值，避免樣板讀取未定義變數
+        $empty_stu = ['stu_id' => '', 'stu_seat_no' => '', 'stu_name' => ''];
+        $xoopsTpl->assign('stu_grade', '');
+        $xoopsTpl->assign('stu_class', '');
+        $xoopsTpl->assign('stu_class_arr', []);
+        $xoopsTpl->assign('stu_arr', []);
+        $xoopsTpl->assign('next', $empty_stu);
+        $xoopsTpl->assign('previous', $empty_stu);
+
         $school_year = $def_school_year ? $def_school_year : self::get_school_year();
         $xoopsTpl->assign('school_year', $school_year);
 
@@ -531,7 +540,7 @@ class Tools
                 order by a.`stu_seat_no`  LIMIT 0,1";
                 $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
                 $next   = $xoopsDB->fetchArray($result);
-                $xoopsTpl->assign('next', self::html_escape($next ?: []));
+                $xoopsTpl->assign('next', self::html_escape($next ?: $empty_stu));
 
                 // 上一筆
                 $sql = "select a.stu_id,a.stu_seat_no,b.stu_name from `" . $xoopsDB->prefix("scs_general") . "` as a
@@ -540,7 +549,7 @@ class Tools
                 order by a.`stu_seat_no` DESC LIMIT 0,1";
                 $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
                 $previous = $xoopsDB->fetchArray($result);
-                $xoopsTpl->assign('previous', self::html_escape($previous ?: []));
+                $xoopsTpl->assign('previous', self::html_escape($previous ?: $empty_stu));
             }
         }
     }

@@ -8,6 +8,18 @@
     $(document).ready(function() {
         $("#twzipcode1").twzipcode();
         $("#twzipcode2").twzipcode();
+        // 替外掛產生的郵遞區號、縣市、鄉鎮欄位補上可讀名稱
+        var zip_labels = {
+            "scs_students[stu_residence_zip]": "<{$smarty.const._MD_SCS_STU_RESIDENCE_ZIP}>",
+            "scs_students[stu_residence_county]": "<{$smarty.const._MD_SCS_STU_RESIDENCE_COUNTY}>",
+            "scs_students[stu_residence_city]": "<{$smarty.const._MD_SCS_STU_RESIDENCE_CITY}>",
+            "scs_students[stu_zip]": "<{$smarty.const._MD_SCS_STU_ZIP}>",
+            "scs_students[stu_county]": "<{$smarty.const._MD_SCS_STU_COUNTY}>",
+            "scs_students[stu_city]": "<{$smarty.const._MD_SCS_STU_CITY}>"
+        };
+        $.each(zip_labels, function(name, label) {
+            $("[name=\"" + name + "\"]").attr("aria-label", label);
+        });
         $('input.readonly').keyup(resizeInput).each(resizeInput);
     });
 
@@ -21,7 +33,7 @@
 
 </script>
 
-<h2 class="scs text-center"><{$student.stu_name}>綜合資料紀錄表</h2>
+<h2 class="scs text-center"><{$student.stu_name|default:''}>綜合資料紀錄表</h2>
 
 <div class="alert alert-info">
     <{include file="$xoops_rootpath/modules/scs/templates/sub_year_grade_class_menu.tpl"}>

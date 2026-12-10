@@ -98,6 +98,7 @@ switch ($op) {
     //顯示某筆資料
     case 'scs_consult_show':
         Scs_consult::show($consult_id, $stu_id);
+        Tools::menu_option($stu_id);
         break;
 
     //預設動作

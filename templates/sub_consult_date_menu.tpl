@@ -5,8 +5,10 @@
         <div class="col-auto">
             <div class="input-group">
                 <span class="input-group-text">篩選範圍：</span>
+                <label for="start" class="visually-hidden"><{$smarty.const._MD_SCS_FILTER_START_DATE}></label>
                 <input type="text" name="start" id="start" class="form-control" value="<{$smarty.get.start|default:''|escape}>" style="width: 10rem" onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="起始日期">
                 <span class="input-group-text">至</span>
+                <label for="end" class="visually-hidden"><{$smarty.const._MD_SCS_FILTER_END_DATE}></label>
                 <input type="text" name="end" id="end" class="form-control" value="<{$smarty.get.end|default:''|escape}>"  style="width: 10rem" onClick="WdatePicker({dateFmt:'yyyy-MM-dd', startDate:'%y-%M-%d'})" placeholder="結束日期">
 
                 <input type="hidden" name="consult_uid" value="<{$smarty.get.consult_uid|default:''|escape}>">

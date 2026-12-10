@@ -1,10 +1,10 @@
-<h2 class="scs text-center"><{$student.stu_name}>綜合資料紀錄表</h2>
+<h2 class="scs text-center"><{$student.stu_name|default:''}>綜合資料紀錄表</h2>
 
 <div class="alert alert-info">
     <{include file="$xoops_rootpath/modules/scs/templates/sub_year_grade_class_menu.tpl"}>
 </div>
-<{if $edit_able or ($smarty.session.stu_id=='' and 'show'|have_scs_power:$student.stu_id)}>
-    <table class="frame" style="width:100%;background: white;">
+<{if $edit_able|default:'' or ($smarty.session.stu_id=='' and 'show'|have_scs_power:$student.stu_id)}>
+    <table class="frame" role="presentation" style="width:100%;background: white;">
         <tr>
             <td>
                 <{include file="$xoops_rootpath/modules/$xoops_dirname/templates/sub_scs_students_show0.tpl"}>
@@ -15,7 +15,7 @@
             <td>
                 <{if $show_stu_id_files|default:false}>
                     <{$show_stu_id_files|default:''}>
-                    <!-- <img src="<{$show_stu_id_files|default:''}>" alt="<{$student.stu_name}>" style="width:100%"> -->
+                    <!-- <img src="<{$show_stu_id_files|default:''}>" alt="<{$student.stu_name|default:''}>" style="width:100%"> -->
                 <{else}>
                     尚無照片
                 <{/if}>

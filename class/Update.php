@@ -57,6 +57,31 @@ class Update
         return ($xoopsDB->getRowsNum($result) === 0);
     }
 
+    // 補建缺少的刪除備份資料表（*_del），以原資料表結構建立，確保 replace into ... select * 欄位一致
+    public static function ensure_del_tables()
+    {
+        global $xoopsDB;
+        $tables = ['scs_brother_sister', 'scs_consult', 'scs_general', 'scs_guardian', 'scs_parents', 'scs_students'];
+        foreach ($tables as $table) {
+            $src = $xoopsDB->prefix($table);
+            $del = $xoopsDB->prefix($table . '_del');
+            if (self::table_exists($del) || !self::table_exists($src)) {
+                continue;
+            }
+            $sql = "CREATE TABLE IF NOT EXISTS `{$del}` LIKE `{$src}`";
+            $xoopsDB->queryF($sql) or redirect_header(XOOPS_URL . '/modules/scs/admin/index.php', 30, $xoopsDB->error());
+        }
+    }
+
+    // 檢查資料表是否存在（傳入含前置字串的完整表名）
+    private static function table_exists($table_name)
+    {
+        global $xoopsDB;
+        $name   = $xoopsDB->escape((string) $table_name);
+        $result = $xoopsDB->queryF("SHOW TABLES LIKE '{$name}'");
+        return !empty($result) && $xoopsDB->getRowsNum($result) > 0;
+    }
+
     // 新增資料表索引（可重複執行，呼叫前應先透過 chk_index 檢查）
     public static function go_add_index($table, $index_name, $cols)
     {

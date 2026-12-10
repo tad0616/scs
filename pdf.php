@@ -55,6 +55,41 @@ $now_grade  = Tools::array_key_last($general);
 $fill_grade = ($now_grade >= 7) ? 7 : 1;
 
 $stage_arr = ($now_grade >= 7) ? ['七' => 7, '八' => 8, '九' => 9] : ['一' => 1, '二' => 2, '三' => 3, '四' => 4, '五' => 5, '六' => 6];
+// 補齊報表會用到的欄位預設值，避免資料不完整的學生產生未定義索引警告
+$fill_defaults = function ($data, array $defaults) use (&$fill_defaults) {
+    $data = is_array($data) ? $data : [];
+    foreach ($defaults as $key => $default) {
+        if (is_array($default)) {
+            $data[$key] = $fill_defaults($data[$key] ?? [], $default);
+        } elseif (!isset($data[$key])) {
+            $data[$key] = $default;
+        }
+    }
+    return $data;
+};
+
+$general_keys = ['accommodation', 'cadre', 'class_tea', 'club', 'difficult_subject', 'economic', 'environment', 'expertise', 'family_atmosphere', 'father_discipline', 'favorite_subject', 'feel', 'fill_date', 'interest', 'money', 'mother_discipline', 'parental_relationship', 'stu_advantage', 'stu_class', 'stu_difficult', 'stu_grade', 'stu_height', 'stu_improve', 'stu_need_help', 'stu_personality', 'stu_seat_no', 'stu_weight'];
+$general_defaults = array_fill_keys($general_keys, '');
+$general = is_array($general) ? $general : [];
+foreach (array_unique(array_merge(array_values($stage_arr), [$fill_grade])) as $stage) {
+    $general[$stage] = $fill_defaults($general[$stage] ?? [], $general_defaults);
+}
+
+$stu_defaults = array_fill_keys(['note', 'photo', 'stu_addr', 'stu_birth_place', 'stu_blood', 'stu_city', 'stu_county', 'stu_identity', 'stu_name', 'stu_no', 'stu_pid', 'stu_religion', 'stu_residence', 'stu_residence_addr', 'stu_residence_city', 'stu_residence_county', 'stu_residence_zip', 'stu_sex', 'stu_tel1', 'stu_tel2', 'stu_zip', 'tw_birthday'], '');
+$stu_defaults['physiological_defect'] = [1 => '', 2 => ''];
+$stu_defaults['special_disease']      = [1 => '', 2 => ''];
+$stu_defaults['stu_education']        = array_fill_keys(['g_school', 'g_time', 'i_time', 'jh_school', 'jh_time', 'o_time'], '');
+$stu_defaults['post_graduation_plan'] = array_fill_keys(['employment', 'further_education', 'job_kind', 'job_zone', 'training_kind', 'training_zone'], '');
+$stu_defaults['stu_autobiography']    = array_fill_keys(['advantage', 'afraid', 'afraid_reason', 'award', 'disadvantage', 'dislike', 'dislike_reason', 'eq', 'failure', 'friend', 'friend_reason', 'homework', 'impression', 'iq', 'leisure', 'like', 'like_reason', 'memorable', 'position', 'satisfaction', 'teacher', 'teacher_reason', 'understand', 'understand_reason'], '');
+$stu = $fill_defaults($stu, $stu_defaults);
+
+$parent_defaults = array_fill_keys(['parent_company', 'parent_company_tel', 'parent_edu', 'parent_email', 'parent_gf_name', 'parent_gf_survive', 'parent_gm_name', 'parent_gm_survive', 'parent_job', 'parent_name', 'parent_phone', 'parent_survive', 'parent_year'], '');
+$parents = $fill_defaults($parents, ['f' => $parent_defaults, 'm' => $parent_defaults]);
+
+$guardian = $fill_defaults($guardian, array_fill_keys(['guardian_name', 'guardian_addr', 'guardian_tel', 'guardian_sex', 'guardian_title'], ''));
+
+$bs_defaults = array_fill_keys(['bs_name', 'bs_note', 'bs_relationship', 'bs_school', 'bs_year'], '');
+$brother_sister = $fill_defaults($brother_sister, array_fill(1, 6, $bs_defaults) + ['my_rank' => '']);
 
 $pdf_title = " {$xoopsModuleConfig['school_name']}綜合資料紀錄表(A)";
 
@@ -416,7 +451,7 @@ $col_w['職業寬'] = 20;
 $col_w['電話寬'] = 25;
 $col_w['手機寬'] = 25;
 $col_h['家長欄'] = $cell_6 * 4;
-$col_w['剩餘寬'] = $col_w['概況值'] - $col_w['稱謂寬'] - $col_w['姓名寬'] - $col_w['職業寬'] - $col_w['電話寬'] - $col_w['手機寬'] - $col_w['家長欄'];
+$col_w['剩餘寬'] = $col_w['概況值'] - $col_w['稱謂寬'] - $col_w['姓名寬'] - $col_w['職業寬'] - $col_w['電話寬'] - $col_w['手機寬'];
 $pdf->SetX($col_x['概況欄']);
 $pdf->SetTextColor(0, 0, 0);
 $pdf->Cell($col_w['編號欄'], $col_h['家長欄'], '12.', 'TB', 0, "R", false, '', 1);
@@ -732,8 +767,7 @@ foreach ($stage_arr as $year => $stage) {
     $pdf->SetTextColor(0, 0, 0);
     $pdf->MultiCell($col_w['年級寬'], $col_h['學科欄'], $year . '年', '1', 'C', false, 0, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
     $pdf->SetTextColor(0, 0, 255);
-    Utility::test($general[$stage], 'favorite_subject', 'dd');
-    $favorite_subject = implode('、', (array) $general[$stage]['favorite_subject']);
+    $favorite_subject = implode('、', array_diff((array) $general[$stage]['favorite_subject'], ['Array']));
     $pdf->MultiCell($col_w['剩餘寬'], $col_h['學科欄'], $favorite_subject, '1', 'C', false, $new_line, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
     $i++;
 }
@@ -753,7 +787,7 @@ foreach ($stage_arr as $year => $stage) {
     $pdf->SetTextColor(0, 0, 0);
     $pdf->MultiCell($col_w['年級寬'], $col_h['學科欄'], $year . '年', '1', 'C', false, 0, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
     $pdf->SetTextColor(0, 0, 255);
-    $difficult_subject = implode('、', (array) $general[$stage]['difficult_subject']);
+    $difficult_subject = implode('、', array_diff((array) $general[$stage]['difficult_subject'], ['Array']));
     $pdf->MultiCell($col_w['剩餘寬'], $col_h['學科欄'], $difficult_subject, '1', 'C', false, $new_line, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
 
     $i++;
@@ -774,7 +808,7 @@ foreach ($stage_arr as $year => $stage) {
     $pdf->SetTextColor(0, 0, 0);
     $pdf->MultiCell($col_w['年級寬'], $col_h['學科欄'], $year . '年', '1', 'C', false, 0, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
     $pdf->SetTextColor(0, 0, 255);
-    $expertise = implode('、', (array) $general[$stage]['expertise']);
+    $expertise = implode('、', array_diff((array) $general[$stage]['expertise'], ['Array']));
     $pdf->MultiCell($col_w['剩餘寬'], $col_h['學科欄'], $expertise, '1', 'C', false, $new_line, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
     $i++;
 }
@@ -794,7 +828,7 @@ foreach ($stage_arr as $year => $stage) {
     $pdf->SetTextColor(0, 0, 0);
     $pdf->MultiCell($col_w['年級寬'], $col_h['學科欄'], $year . '年', '1', 'C', false, 0, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
     $pdf->SetTextColor(0, 0, 255);
-    $interest = implode('、', (array) $general[$stage]['interest']);
+    $interest = implode('、', array_diff((array) $general[$stage]['interest'], ['Array']));
     $pdf->MultiCell($col_w['剩餘寬'], $col_h['學科欄'], $interest, '1', 'C', false, $new_line, '', '', true, 0, false, true, $col_h['學科欄'], 'M');
     $i++;
 }
@@ -867,7 +901,7 @@ $pdf->writeHTMLCell($col_w['長概況'], $cell_6, '', '', "我覺得我家的優
 // 5.我覺得我家的缺點是：
 $pdf->setX($col_x['瞭解我']);
 $pdf->Cell($col_w['編號欄'], $cell_6, '5.', 'TB', 0, "R", false, '', 1);
-$pdf->writeHTMLCell($col_w['長概況'], $cell_6, '', '', "我覺得我家的缺點是： <span style=\"color: blue\">{$stu['disadvantage']['afraid']}</span>", 'TB', 2, false, true, '', true);
+$pdf->writeHTMLCell($col_w['長概況'], $cell_6, '', '', "我覺得我家的缺點是： <span style=\"color: blue\">{$stu['stu_autobiography']['disadvantage']}</span>", 'TB', 2, false, true, '', true);
 
 // 6.我最要好的朋友是：
 $pdf->setX($col_x['瞭解我']);

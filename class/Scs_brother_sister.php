@@ -69,9 +69,13 @@ class Scs_brother_sister
         Tools::chk_scs_power(__FILE__, __LINE__, 'create', $stu_id, $school_year);
 
         //抓取預設值
-        $DBV = !empty($stu_id) ? self::get($stu_id) : [];
+        $DBV = !empty($stu_id) ? (array) self::get($stu_id) : [];
+        // 表單只列出兄弟姊妹資料，排行（my_rank）不是一筆資料
+        unset($DBV['my_rank']);
 
         $xoopsTpl->assign('brother_sister', Tools::html_escape($DBV));
+        // 新增欄位時的起始序號
+        $xoopsTpl->assign('bs_max_index', $DBV ? max(array_map('intval', array_keys($DBV))) : 0);
 
         $xoopsTpl->assign('bs_relationship_arr', ['', '兄', '弟', '姊', '妹']);
     }
