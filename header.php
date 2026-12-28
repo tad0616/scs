@@ -18,6 +18,9 @@
  **/
 
 include_once "../../mainfile.php";
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
 include_once 'preloads/autoloader.php';
 include_once "function.php";
 include_once "interface_menu.php";
