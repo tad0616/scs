@@ -93,6 +93,12 @@ switch ($op) {
         Utility::xoops_security_check();
         // 由於下方各 update 不再檢查，這裡統一檢查新增／修改權限
         Tools::chk_scs_power(__FILE__, __LINE__, empty($stu_id) ? 'create' : 'update', $stu_id, $school_year);
+        if (!empty($_SESSION['stu_id']) && (int) $_SESSION['stu_id'] === (int) $stu_id
+            && empty($_SESSION['scs_adm']) && empty($_SESSION['counselor'])
+            && empty($_SESSION['tutor']) && empty($_SESSION['tea_class_arr'])) {
+            // stu_email 用來辨識學生身分，學生本人填寫時不接受修改，導師／管理員照常
+            unset($scs_students['stu_email']);
+        }
         $stu_id = Scs_students::update($stu_id, $school_year, $scs_students, false, false);
         if ($stu_id) {
             Scs_general::update($stu_id, $school_year, $scs_general, false, false);
